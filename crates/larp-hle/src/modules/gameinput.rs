@@ -30,6 +30,7 @@ mod taps;
 mod playstation;
 mod ps5_trigger;
 mod script;
+mod shared;
 mod sdl;
 mod stats;
 #[cfg(any(windows, test))]
@@ -917,6 +918,7 @@ struct Slot {
 
 struct State {
     mapped: bool,
+    shared_pad_input: bool,
     taps: [taps::Taps; FALLBACK + 1],
     slots: [Slot; DEVICES],
     callbacks: Vec<Registration>,
@@ -962,6 +964,12 @@ fn now() -> u64 {
 
 impl Hub {
     fn new(source: Box<dyn Source>) -> &'static Hub {
+        let shared_pad_input = playstation::env_flag("LARP_SHARED_PAD_INPUT");
+        if shared_pad_input {
+            tracing::info!(
+                "input: shared pad input enabled; connected devices keep separate identities and rumble targets"
+            );
+        }
         let hub = Box::into_raw(Box::new(Hub {
             object: Object {
                 vtable: &INPUT,
@@ -973,6 +981,7 @@ impl Hub {
             source: Mutex::new(source),
             state: Mutex::new(State {
                 mapped: true,
+                shared_pad_input,
                 taps: Default::default(),
                 slots: Default::default(),
                 callbacks: Vec::new(),
@@ -1114,6 +1123,9 @@ impl State {
         if !keys.is_empty() {
             note_input(LastInput::KeyboardMouse);
         }
+        // Share values before recording them: each device keeps its own
+        // identity, connection status, sequence and reading history.
+        let pads = shared::apply(pads, self.shared_pad_input);
         let any_pad = pads.iter().any(Option::is_some);
         let mapped = !blocked && maps_keys();
         if std::mem::replace(&mut self.mapped, mapped) != mapped {
