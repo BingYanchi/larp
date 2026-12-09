@@ -1,11 +1,15 @@
 //! XStore as an offline console answers it: the game's own licence is
-//! local and active (a full, owned game); the user owns no add-ons; what
-//! needs the store service (catalog, consumables, purchase and update
-//! pages, collection ids, update checks) fails with the documented store
-//! network error.
+//! local and active (a full, owned game); an add-on the user declares they
+//! own (`owned_addons` in the settings file or `options.ini`, or CNF-Larp's
+//! `LARP_OWNED`) answers with a valid licence, and every other one does
+//! not; what needs the store service (catalog, consumables, purchase and
+//! update pages, collection ids, update checks) fails with the documented
+//! store network error.
 #![allow(clippy::not_unsafe_ptr_arg_deref)]
 
 use std::ffi::{c_char, c_void};
+use std::path::PathBuf;
+use std::sync::Mutex;
 
 use super::xasync::{self, AsyncBlock, E_ILLEGAL_METHOD_CALL};
 use super::xgameruntime::{
@@ -90,6 +94,11 @@ extern "system" fn associated_products_async(
 }
 
 /// The user owns no add-ons: an empty query.
+///
+/// The product list a query would hand out is the store's catalogue
+/// (`associated products` fails offline), so nothing is listed; an add-on
+/// the user declares is answered where the title asks about it by its
+/// store id ([`license_for_durables_async`]).
 extern "system" fn entitled_products_async(
     _: This,
     _: Handle,
@@ -141,18 +150,203 @@ extern "system" fn license_for_package_async(
     let ours = text(package).is_some_and(|p| p == xpackage::identifier());
     license_for(ours, block)
 }
-/// The user owns no durables: their licences are not valid.
+/// An add-on's store id as the store writes it: 12 characters of upper
+/// case and digits, the shape every Xbox product id has (`9PN4LLBR8RCH`).
+/// Anything else names no product to a store, so it is not matched.
+pub fn is_store_id(id: &str) -> bool {
+    id.len() == 12 && id.bytes().all(|b| b.is_ascii_uppercase() || b.is_ascii_digit())
+}
+
+/// An add-on's store id as a licence asks for it: trimmed and in upper
+/// case, which is how the store writes them.
+fn normalize_store_id(id: &str) -> String {
+    id.trim().to_ascii_uppercase()
+}
+
+/// Splits a value into store ids: separated by commas, spaces, semicolons
+/// or newlines (so a list may be wrapped over several lines). Anything
+/// that is not one ([`is_store_id`]) is left out and said, so a typo is
+/// not silently taken for an add-on nobody owns.
+fn parse_store_ids(value: &str) -> Vec<String> {
+    let mut out: Vec<String> = Vec::new();
+    for word in value.split([',', ';', ' ', '\t', '\r', '\n']) {
+        let id = normalize_store_id(word);
+        if id.is_empty() {
+            continue;
+        }
+        if !is_store_id(&id) {
+            tracing::warn!(
+                store_id = %id,
+                "store: an owned add-on is not a 12-character product id, not used"
+            );
+            continue;
+        }
+        if !out.contains(&id) {
+            out.push(id);
+        }
+    }
+    out
+}
+
+/// The add-ons the user declares, for the start's summary line: the ids
+/// the store will answer yes for this run, read once ([`declared_ids`]).
+/// A declaration, not a checked purchase (see [`declared_ids`]).
+pub fn declared_addons() -> Vec<String> {
+    declared_ids()
+}
+
+/// A settings value as the ids it names: `default` (the file's own) and
+/// `none` and `off` name none, as on every layer key.
+fn value_ids(value: &str) -> Vec<String> {
+    let v = value.trim();
+    let none = ["default", "none", "off"];
+    if v.is_empty() || none.iter().any(|n| v.eq_ignore_ascii_case(n)) {
+        return Vec::new();
+    }
+    parse_store_ids(v)
+}
+
+/// The add-ons the user declares they own, as the layer's own key
+/// `owned_addons` in the settings file (`larp_hle::settings`, under
+/// `[layer]`) or in the package's `options.ini` (the launchers' file, beside
+/// `game-dir.txt`), and CNF-Larp's `LARP_OWNED` variable.
+///
+/// This is a declaration, not a verified purchase: an offline layer has no
+/// way to reach the store or an account, so nothing here can confirm that an
+/// add-on was bought. What the list does is answer the title's add-on
+/// licence questions for the product ids it names and refuse every other
+/// one, which is what CNF-Larp's `LARP_OWNED` did, moved into the settings
+/// the layer already reads. Unset or empty, the answer is the same as
+/// before: no add-on is owned.
+fn declared_ids() -> Vec<String> {
+    static DECLARED: Mutex<Option<Vec<String>>> = Mutex::new(None);
+    let mut guard = DECLARED.lock().unwrap_or_else(|e| e.into_inner());
+    if let Some(ids) = guard.as_ref() {
+        return ids.clone();
+    }
+    let ids = load_declared_ids();
+    *guard = Some(ids.clone());
+    ids
+}
+
+/// [`declared_ids`] as the three places have them: the settings file, the
+/// package's `options.ini` and CNF-Larp's variable, put together, so a list
+/// may be kept in whichever of them the user already writes and a list
+/// copied from CNF-Larp keeps working. A title that declares an add-on
+/// nowhere is answered as before.
+fn load_declared_ids() -> Vec<String> {
+    let settings = crate::runtime::title().settings_file();
+    let ini = options_ini();
+    let mut from: Vec<(&str, String)> = Vec::new();
+    for (name, path) in [("settings file", settings), ("options.ini", ini)] {
+        if let Some(value) = crate::settings::layer_value(&path, "owned_addons") {
+            from.push((name, value));
+        }
+    }
+    if let Ok(value) = std::env::var("LARP_OWNED")
+        && !value.trim().is_empty()
+    {
+        from.push(("LARP_OWNED", value));
+    }
+    let mut ids: Vec<String> = Vec::new();
+    for (name, value) in from {
+        let found = value_ids(&value);
+        if found.is_empty() {
+            continue;
+        }
+        tracing::info!(
+            declared = ?found,
+            from = name,
+            "store: add-ons the user declares they own (a declaration, not a checked purchase)"
+        );
+        for id in found {
+            if !ids.contains(&id) {
+                ids.push(id);
+            }
+        }
+    }
+    if ids.is_empty() {
+        tracing::info!(
+            "store: no add-ons declared (owned_addons in the settings file or options.ini, \
+             or LARP_OWNED)"
+        );
+    }
+    ids
+}
+
+/// The package's `options.ini`: in the folder the launchers keep it in
+/// (`Larp\options.ini` for `Larp\bin\larp.exe`), else beside the executable
+/// and in the working directory. The first one there is used.
+fn options_ini() -> PathBuf {
+    let mut places: Vec<PathBuf> = Vec::new();
+    let exe = std::env::current_exe().ok();
+    if let Some(bin) = exe.as_deref().and_then(std::path::Path::parent) {
+        if let Some(root) = bin.parent() {
+            places.push(root.join("options.ini"));
+        }
+        places.push(bin.join("options.ini"));
+    }
+    if let Ok(cwd) = std::env::current_dir() {
+        places.push(cwd.join("options.ini"));
+    }
+    places
+        .iter()
+        .find(|p| p.is_file())
+        .cloned()
+        .unwrap_or_else(|| PathBuf::from("options.ini"))
+}
+
+/// Whether an add-on's licence is granted: the store id must be one
+/// ([`is_store_id`]), and the user must have declared it
+/// ([`declared_ids`]). Nothing is granted by pattern or to every id asked.
+fn granted(id: &str, declared: &[String]) -> bool {
+    let id = normalize_store_id(id);
+    is_store_id(&id) && declared.contains(&id)
+}
+
+/// Whether the user declares `id` (a durable's store id) as owned. A test
+/// may put its own list in place of the files'
+/// ([`tests::declaring`]).
+fn declared(id: &str) -> bool {
+    #[cfg(test)]
+    if let Some(list) = tests::injected() {
+        return granted(id, &list);
+    }
+    granted(id, &declared_ids())
+}
+
+/// The ids a title asked about, said once each with the answer, so what a
+/// build asks for can be read from the log and declared.
+static ASKED: Mutex<Vec<String>> = Mutex::new(Vec::new());
+
+fn say_once(id: &str, valid: bool) {
+    let mut asked = ASKED.lock().unwrap_or_else(|e| e.into_inner());
+    if asked.iter().any(|a| a == id) {
+        return;
+    }
+    asked.push(id.to_owned());
+    tracing::info!(
+        store_id = %id,
+        owned = valid,
+        "store: add-on licence asked (owned_addons names the ones to grant)"
+    );
+}
+
+/// A durable's licence is valid if the user declares they own it
+/// ([`declared`]); every other id, an unknown one and one that is no product
+/// id included, gets an invalid licence. The answers never change during a
+/// run, so a block is answered the same way every time it is asked, and
+/// concurrent asks share the list.
 extern "system" fn license_for_durables_async(
     _: This,
     _: Handle,
     store_id: *const c_char,
     block: *mut AsyncBlock,
 ) -> HRESULT {
-    tracing::debug!(
-        store_id = text(store_id).unwrap_or_default(),
-        "store: durable not owned"
-    );
-    license_for(false, block)
+    let id = normalize_store_id(&text(store_id).unwrap_or_default());
+    let valid = declared(&id);
+    say_once(&id, valid);
+    license_for(valid, block)
 }
 extern "system" fn license_result(_: This, block: *mut AsyncBlock, out: *mut Handle) -> HRESULT {
     xasync::result(block, (&raw const LICENSE_CALL).cast(), out)
@@ -410,3 +604,193 @@ static VTABLE: Methods<76> = Methods([
     missing::<74> as *const (),              // 0x250
     product_page_ui_async as *const (),      // 0x258
 ]);
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::sync::Barrier;
+
+    /// A list of add-ons put in place of the files' for one test, so it
+    /// does not read the machine's settings, and so tests do not race each
+    /// other on the process's list.
+    static INJECTED: Mutex<Option<Vec<String>>> = Mutex::new(None);
+
+    /// One test at a time: each puts its own list in [`INJECTED`], and two
+    /// at once would answer with each other's.
+    static ONE_AT_A_TIME: Mutex<()> = Mutex::new(());
+
+    /// The list [`declared`] goes by while a test runs.
+    pub(super) fn injected() -> Option<Vec<String>> {
+        INJECTED.lock().unwrap_or_else(|e| e.into_inner()).clone()
+    }
+
+    /// A test's own list of declared add-ons, put in place for the
+    /// lifetime of `f`; taken out afterwards. The list is the whole answer
+    /// meanwhile (no test may run with the machine's own settings), and one
+    /// test's list is not seen by another.
+    fn declaring<T>(ids: &[&str], f: impl FnOnce() -> T) -> T {
+        let _only_one = ONE_AT_A_TIME.lock().unwrap_or_else(|e| e.into_inner());
+        let list: Vec<String> = ids.iter().map(|s| normalize_store_id(s)).collect();
+        *INJECTED.lock().unwrap_or_else(|e| e.into_inner()) = Some(list);
+        let out = f();
+        *INJECTED.lock().unwrap_or_else(|e| e.into_inner()) = None;
+        out
+    }
+
+    /// A block for an async call, on the process queue (none: a null queue
+    /// handle).
+    fn block() -> Box<AsyncBlock> {
+        Box::new(AsyncBlock {
+            queue: std::ptr::null(),
+            context: std::ptr::null_mut(),
+            callback: None,
+            internal: [0; 4],
+        })
+    }
+
+    /// Asks the store's durable licence for `id`, as a title does, and
+    /// returns whether the licence is valid.
+    fn ask(id: &str) -> bool {
+        let mut b = block();
+        let c = std::ffi::CString::new(id).unwrap();
+        let this = std::ptr::null();
+        assert_eq!(license_for_durables_async(this, std::ptr::null(), c.as_ptr(), &mut *b), S_OK);
+        assert_eq!(xasync::XAsyncGetStatus(&mut *b, true), S_OK);
+        let mut license: Handle = std::ptr::null();
+        assert_eq!(license_result(this, &mut *b, &mut license), S_OK);
+        let valid = is_license_valid(this, license);
+        // Close the licence as the title does (`close` is a no-op).
+        close(this, license);
+        valid
+    }
+
+    #[test]
+    fn a_product_id_is_twelve_upper_case_letters_or_digits() {
+        assert!(is_store_id("9PN4LLBR8RCH"));
+        assert!(is_store_id("9NL3WWNZLZZN"));
+        assert!(!is_store_id(""));
+        assert!(!is_store_id("9pn4llbr8rch"), "lower case is normalized before this check");
+        assert!(!is_store_id("9PN4LLBR8RC"), "eleven");
+        assert!(!is_store_id("9PN4LLBR8RCHX"), "thirteen");
+        assert!(!is_store_id("9PN4-LLBR8R"), "a separator");
+    }
+
+    #[test]
+    fn a_list_splits_on_commas_spaces_semicolons_and_newlines() {
+        let ids = parse_store_ids("9PN4LLBR8RCH, 9NL3WWNZLZZN;9D2A85C8EDD3\n 9d7a431d7c90 ");
+        assert_eq!(ids, ["9PN4LLBR8RCH", "9NL3WWNZLZZN", "9D2A85C8EDD3", "9D7A431D7C90"]);
+    }
+
+    /// The layer's own key is read from a settings file as every layer key
+    /// is (its last line, whatever its section), so the settings the menu
+    /// writes and a hand-edited file behave the same.
+    #[test]
+    fn owned_addons_is_read_from_a_settings_file_as_its_last_line() {
+        let text = "[layer]\nowned_addons = default\nowned_addons = 9PN4LLBR8RCH, 9NL3WWNZLZZN\n";
+        assert_eq!(
+            crate::settings::layer_value_in(text, "owned_addons").as_deref(),
+            Some("9PN4LLBR8RCH, 9NL3WWNZLZZN")
+        );
+    }
+
+    #[test]
+    fn a_list_keeps_each_id_once_and_drops_what_is_no_id() {
+        let ids = parse_store_ids("9PN4LLBR8RCH,9PN4LLBR8RCH, junk, 9NL3WWNZLZZN");
+        assert_eq!(ids, ["9PN4LLBR8RCH", "9NL3WWNZLZZN"]);
+    }
+
+    /// The default, the standard edition's case: no add-ons declared, so
+    /// every id asked about gets an invalid licence. Nothing changes for a
+    /// title that asks as it always did.
+    #[test]
+    fn without_a_declaration_no_add_on_is_owned() {
+        declaring(&[], || {
+            assert!(!ask("9PN4LLBR8RCH"));
+            assert!(!ask("9NL3WWNZLZZN"));
+            assert!(!ask("9D2A85C8EDD3"));
+        });
+    }
+
+    /// A declared edition and pack are owned; a different, unknown or
+    /// malformed id is not, even beside them.
+    #[test]
+    fn only_a_declared_product_is_owned_and_every_other_is_refused() {
+        declaring(&["9PN4LLBR8RCH", "9NL3WWNZLZZN"], || {
+            assert!(ask("9PN4LLBR8RCH"), "the Ultimate Edition upgrade");
+            assert!(ask("9NL3WWNZLZZN"), "a pack");
+            // Asked in another case, as a store id may arrive.
+            assert!(ask("9pn4llbr8rch"));
+            // A real-looking product id nobody declared.
+            assert!(!ask("9D2A85C8EDD3"));
+            // An empty, a short and a junk id: no product, no licence.
+            assert!(!ask(""));
+            assert!(!ask("9PN4LLBR8"));
+            assert!(!ask("not a product id"));
+        });
+    }
+
+    /// The same id asked twice gets the same answer, and two threads asking
+    /// at once do not corrupt the list or each other's blocks.
+    #[test]
+    fn repeated_and_concurrent_asks_answer_the_same_way() {
+        declaring(&["9PN4LLBR8RCH"], || {
+            for _ in 0..3 {
+                assert!(ask("9PN4LLBR8RCH"));
+                assert!(!ask("9NL3WWNZLZZN"));
+            }
+            let barrier = std::sync::Arc::new(Barrier::new(8));
+            let threads: Vec<_> = (0..8)
+                .map(|i| {
+                    let barrier = barrier.clone();
+                    std::thread::spawn(move || {
+                        barrier.wait();
+                        let owned = ask("9PN4LLBR8RCH");
+                        let other = ask("9NL3WWNZLZZN");
+                        (i, owned, other)
+                    })
+                })
+                .collect();
+            for t in threads {
+                let (_i, owned, other) = t.join().unwrap();
+                assert!(owned);
+                assert!(!other);
+            }
+        });
+    }
+
+    /// The way the files name the ids: `default`, `none` and `off` (as on
+    /// every layer key) declare none, and a list of ids is split as the
+    /// store writes it.
+    #[test]
+    fn a_settings_value_names_no_ids_at_default_or_none() {
+        for none in ["", "  ", "default", "DEFAULT", "none", "off"] {
+            assert!(value_ids(none).is_empty(), "{none:?}");
+        }
+        assert_eq!(
+            value_ids(" 9PN4LLBR8RCH, 9NL3WWNZLZZN "),
+            ["9PN4LLBR8RCH", "9NL3WWNZLZZN"]
+        );
+    }
+
+    /// The game's own licence is unchanged: the store still answers it as a
+    /// full, active one, and the package's licence is still valid.
+    #[test]
+    fn the_game_licence_and_package_licence_are_unchanged() {
+        let this = std::ptr::null();
+        let mut b = block();
+        assert_eq!(game_license_async(this, std::ptr::null(), &mut *b), S_OK);
+        assert_eq!(xasync::XAsyncGetStatus(&mut *b, true), S_OK);
+        let mut out = GameLicense {
+            sku_store_id: [0; 18],
+            is_active: false,
+            is_trial_owned_by_this_user: false,
+            is_disc_license: false,
+            is_trial: false,
+            trial_seconds_remaining: 0,
+            trial_unique_id: [0; 64],
+            expiration: 0,
+        };
+        assert_eq!(game_license_result(this, &mut *b, &mut out), S_OK);
+        assert!(out.is_active && !out.is_trial);
+    }
+}

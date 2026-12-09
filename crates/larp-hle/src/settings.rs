@@ -453,7 +453,9 @@ pub fn menu_value(settings: &Path, key: &str) -> Option<String> {
 
 /// The settings file's keys that are the layer's own and no option of the
 /// menu: `larp run` reads them before the title starts ([`layer_value`]).
-pub const LAYER_KEYS: &[&str] = &["pipeline_cache_dir", "keep_graphics_pipelines"];
+/// `owned_addons` is read by the store module (`crate::modules::xstore`)
+/// the first time a title asks about an add-on, not at the start.
+pub const LAYER_KEYS: &[&str] = &["pipeline_cache_dir", "keep_graphics_pipelines", "owned_addons"];
 
 /// The value of one of the layer's own keys ([`LAYER_KEYS`]) in the
 /// settings file at `settings`, as written (its last line); none without
@@ -473,7 +475,9 @@ pub fn layer_value(settings: &Path, key: &str) -> Option<String> {
     Some(value)
 }
 
-fn layer_value_in(text: &str, key: &str) -> Option<String> {
+/// [`layer_value`]'s read of a settings text, for a caller that already has
+/// it (the store's `owned_addons`, in its tests).
+pub(crate) fn layer_value_in(text: &str, key: &str) -> Option<String> {
     let file = file::File::parse(text);
     let mut value = None;
     for e in file.entries() {
@@ -546,6 +550,16 @@ mod layer_tests {
             assert!(SETTINGS.iter().all(|s| s.key != *key), "{key} is also an option");
             assert_eq!(layer_value_in(&text, key).as_deref(), Some("default"), "{key}");
         }
+    }
+
+    /// The file written with its defaults leaves the store as it was: the
+    /// add-ons key is there (so a file kept across an update gains it and
+    /// its comment) and what it holds is no add-on.
+    #[test]
+    fn the_default_file_names_the_addon_key_at_default() {
+        let text = file::default_text();
+        assert_eq!(layer_value_in(&text, "owned_addons").as_deref(), Some("default"));
+        assert!(text.contains("; Add-ons the title should see as owned"));
     }
 }
 

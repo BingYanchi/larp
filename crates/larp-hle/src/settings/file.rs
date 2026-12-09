@@ -231,7 +231,17 @@ pub(super) fn default_text() -> String {
          ; Keep warmed graphics pipelines resident in system RAM. Enable only on PCs with 64 GB\n\
          ; or more of installed system RAM and sufficient commit headroom.\n\
          ; Values: default (off), off, on. Takes effect at the next start. LARP_KEEP_GRAPHICS_PIPELINES wins.\n\
-         keep_graphics_pipelines = default\n",
+         keep_graphics_pipelines = default\n\
+         \n\
+         ; Add-ons the title should see as owned: the store ids of the editions and packs bought\n\
+         ; on the account, separated by commas (as 9PN4LLBR8RCH, the Ultimate Edition upgrade).\n\
+         ; The layer is offline and cannot confirm a purchase, so this declares one: the title's\n\
+         ; add-on questions are answered yes for these ids and no for every other. Also read\n\
+         ; from `owned_addons` in the package's options.ini, and from CNF-Larp's LARP_OWNED.\n\
+         ; Values: default (none owned), a comma-separated list of 12-character product ids.\n\
+         ; Takes effect at the next start. A list in the package's options.ini or in LARP_OWNED\n\
+         ; is added to this one.\n\
+         owned_addons = default\n",
     );
     out
 }

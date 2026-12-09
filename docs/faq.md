@@ -94,3 +94,15 @@ On foot, `controls.ini` bindings are independent, not context-sensitive override
 - **Defaults:** a direct `larp.exe` run uses `%LOCALAPPDATA%\larp\cache` for derived data and `%LOCALAPPDATA%\larp\data` for saves and settings; on Linux both default under `$XDG_CACHE_HOME/larp`, else `~/.cache/larp`. The packaged Windows launchers set them to `Larp\cache` and `Larp\data`.
 - **Moving them:** set `LARP_CACHE_DIR` and `LARP_DATA_DIR` in the environment that starts `larp.exe`, or launch `larp.exe` directly. The compiled pipeline cache can be moved separately with `LARP_PIPELINE_CACHE_DIR` or `pipeline_cache_dir` in `data\<title id>\settings.ini`. `larp.exe config` prints the paths actually in use.
 - **What is safe:** `cache` is derived data and can be recreated; `data` holds saves and must be kept. Both must stay outside the larp source tree, which refuses game-derived output inside it.
+
+---
+
+### 13. How do I make the game see my Ultimate Edition, pre-order bonus or DLC pack?
+- **What it does:** the layer answers the title's add-on licence questions (`XStoreAcquireLicenseForDurablesAsync`) from a list you declare. An id on the list gets a valid licence; every other id, and anything that is not a 12-character Xbox product id, gets an invalid one.
+- **Where the list goes** (any one; all three are combined):
+  - `owned_addons = 9PN4LLBR8RCH, 9NL3WWNZLZZN` under `[layer]` in `data\7952987A\settings.ini` (written with the other layer keys when the file is first made).
+  - The same line in the package's `options.ini` (the file `series-s.cmd` / `series-x.cmd` read, beside `game-dir.txt`).
+  - `set LARP_OWNED=9PN4LLBR8RCH,9NL3WWNZLZZN` in the environment that starts `larp.exe` — CNF-Larp's variable, so a list copied from it keeps working. Add it **after** the launcher's `LARP_*` cleanup block, or launch `larp.exe` directly.
+- **Finding the ids:** the run's log says each id the title asked about and whether it was granted (`store: add-on licence asked`), and the start prints the declared list (`store          add-ons declared as owned: ...`). Turn on what the game offers, read the ids it asks for, and declare the ones bought.
+- **Honest limits:** the layer is offline and never contacts the store, so it **cannot verify a purchase**. The list is a declaration you make, exactly as CNF-Larp's `LARP_OWNED` was; it does not check an account, and the log says `a declaration, not a checked purchase`. Leave it unset and nothing changes for a standard edition. Declaring an id you did not buy is on you, not something the layer can detect.
+- **Reference:** the variable and its spellings are in [environment variables](environment-variables.md#2-environment-variables-larp_); the store module is `crates/larp-hle/src/modules/xstore.rs` (`license_for_durables_async`).
