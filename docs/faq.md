@@ -112,3 +112,15 @@ licence answers keep their original behavior. The log reports `GTA+: local membe
 
 This is a local override, not a Microsoft subscription or a Rockstar ROS session.
 It requires no GTA+ store product id, catalogue simulation or edited EXE.
+
+---
+
+### 14. How do I make the game see my Ultimate Edition, pre-order bonus or DLC pack?
+- **What it does:** the layer answers the title's add-on licence questions (`XStoreAcquireLicenseForDurablesAsync`) from a list you declare. An id on the list gets a valid licence; every other id, and anything that is not a 12-character Xbox product id, gets an invalid one.
+- **Where the list goes** (any one; all three are combined):
+  - `owned_addons = 9PN4LLBR8RCH, 9NL3WWNZLZZN` under `[layer]` in `data\7952987A\settings.ini` (written with the other layer keys when the file is first made).
+  - The same line in the package's `options.ini` (the file `series-s.cmd` / `series-x.cmd` read, beside `game-dir.txt`).
+  - `set LARP_OWNED=9PN4LLBR8RCH,9NL3WWNZLZZN` in the environment that starts `larp.exe` — CNF-Larp's variable, so a list copied from it keeps working. Add it **after** the launcher's `LARP_*` cleanup block, or launch `larp.exe` directly.
+- **Finding the ids:** the run's log says each id the title asked about and whether it was granted (`store: add-on licence asked`), and the start prints the declared list (`store          add-ons declared as owned: ...`). Turn on what the game offers, read the ids it asks for, and declare the ones bought.
+- **Honest limits:** the layer is offline and never contacts the store, so it **cannot verify a purchase**. The list is a declaration you make, exactly as CNF-Larp's `LARP_OWNED` was; it does not check an account, and the log says `a declaration, not a checked purchase`. Leave it unset and nothing changes for a standard edition. Declaring an id you did not buy is on you, not something the layer can detect.
+- **Reference:** the variable and its spellings are in [environment variables](environment-variables.md#2-environment-variables-larp_); the store module is `crates/larp-hle/src/modules/xstore.rs` (`license_for_durables_async`).
