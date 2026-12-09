@@ -194,6 +194,18 @@ pub fn run(
     larp_hle::modules::placement::start();
     // The settings file before the hooks that read it.
     larp_hle::settings::load(larp_hle::runtime::title().settings_file());
+    // The add-ons declared for the store (`owned_addons`), said here rather
+    // than at the first ask so the run's summary has them: a declaration the
+    // user makes, not a purchase the layer checked.
+    let declared = larp_hle::modules::xstore::declared_addons();
+    println!(
+        "store          add-ons declared as owned: {}",
+        if declared.is_empty() {
+            "none (standard edition; owned_addons names them)".to_owned()
+        } else {
+            declared.join(", ")
+        }
+    );
     // The local membership override is independent of store add-on licences.
     let gta_plus = larp_hle::modules::xstore::gta_plus_enabled();
     println!(
