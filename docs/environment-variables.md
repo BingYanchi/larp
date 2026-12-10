@@ -98,6 +98,7 @@ The bundled `series-s.cmd` / `series-x.cmd` launchers clear inherited `LARP_*` v
 ### Mods, AMD Workarounds, Performance & Diagnostics
 | Variable | Values | Default | Description |
 |---|---|---|---|
+| `LARP_GTA_PLUS` | `0`/`off`/`false`/`no`, `1`/`on`/`true`/`yes` | unset (off) | Overrides the supported original EXE's two local GTA+ membership queries in memory before the title starts. Other membership types, product keys and XStore licence answers retain their original behavior. The EXE file and build hash stay unchanged; an unsupported build or changed entry bytes refuses startup when enabled. Also `gta_plus` under `[layer]` in `data\<title id>\settings.ini` and in the package's `options.ini`; the variable wins, then settings, then package options. Restart to apply. This changes local membership behavior and does not establish a Microsoft subscription or Rockstar ROS session. |
 | `LARP_GAME_DIR` | `<folder>` | unset | The user's dump of the title. An empty value is as unset. |
 | `LARP_CACHE_DIR` | `<folder>` | unset (`%LOCALAPPDATA%\larp\cache`) | Root for all derived data (translated shaders, pipeline cache, images). An empty value is as unset; the launchers set it next to `larp.exe`. |
 | `LARP_DATA_DIR` | `<folder>` | unset (`%LOCALAPPDATA%\larp\data`) | Root for persistent local storage — what titles write and must keep (saves, settings), kept separate from the cache, which may be deleted at any time. An empty value is as unset; the launchers set it next to `larp.exe`. |
