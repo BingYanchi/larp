@@ -8,6 +8,7 @@ mod agility;
 mod census;
 mod copyback;
 mod fgtools;
+mod gta_plus;
 mod header;
 mod heap_events;
 mod hooks;
