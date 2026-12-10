@@ -120,12 +120,9 @@ Match the **`+0x...`** offset after `dll` to the table below:
 
 ### `+0x2279daa` — Crashes Minutes Into Play at a Scripted Streaming Wait (Prologue, Prison → Heist, Bank Heist)
 - **Seen on:** 6 GB and 8 GB cards, with the streaming budget lowered well below the title's (one report also ran `series-x.cmd` on an 8 GB card).
-- **Exact Cause:** The title's own streaming deadlock check. The game is paused for a scripted prestream while its stream pool is full, the queued requests stop moving, and the title breaks. The pool is full because its budget is far below what the title is sized for: the title's own budget is just under 4000 MB with `series-s.cmd` and just under 6000 MB with `series-x.cmd`. On cards with less than 10 GiB of dedicated VRAM, larp lowers it automatically to a third of the card's memory (`play.log`: `streamed memory: the title's pool budget lowered from N MB to M MB`), and a manual `stream_budget` can lower it further. There is no fix in larp yet.
-- **What helps (likely, not certain):**
-  1. Remove any low manual `stream_budget` from `Larp\options.ini` (set it to `default`). Never set it below the automatic value.
-  2. On 6–8 GB cards use `series-s.cmd` (not `series-x.cmd`) and lower **Texture Detail** in `F10` to save VRAM, rather than lowering `stream_budget`.
-  3. If it still happens and the card has room (the `card memory` line in `play.log` shows its use below its budget), raise `stream_budget` a few hundred MB above the automatic value at a time.
-  4. On 16 GB RAM PCs, give Windows a page file of 16 GB or more on an SSD (one report was nearly out of commit at the crash).
+- **Exact Cause:** The title's own streaming deadlock check. The game is paused for a scripted prestream while its stream pool is full, the queued requests stop moving, and the title breaks. Earlier builds lowered the total pool automatically on cards with less than 10 GiB of dedicated VRAM, or through a manual `stream_budget`, which could block required loads. The title's native pool is just under 4000 MB with `series-s.cmd` and just under 6000 MB with `series-x.cmd`.
+- **Current behavior:** larp preserves that native total pool and applies automatic or manual `stream_budget` reductions only to texture and geometry category targets. Check for `streamed memory: the native total pool stays` in `play.log`. Raising `stream_budget` no longer increases the total pool. If this scripted wait still crashes, include the current build and `zip-logs` in the existing issue.
+- **What may still help:** On 6–8 GB cards use `series-s.cmd` and lower **Texture Detail** in `F10` to save VRAM. On 16 GB RAM PCs, give Windows a page file of 16 GB or more on an SSD (one report was nearly out of commit at the crash).
 
 ### `+0x2215c35` or `+0x23cf683` — Freeze for 30 Seconds Followed by Crash
 - **Exact Cause:** The title's 30-second hang watchdog fired because the main loop stalled (usually heavy first-time shader compilation or disk I/O stall).
