@@ -84,3 +84,20 @@ Two possibilities:
 
 ### 9. Can I disable lens flares or the vignette effect?
 There is currently no confirmed setting that disables the title's vignette or lens-flare effects. The settings menu exposes an **Untested** option named **Lens flare resolution shift** (`lens_flares_screen_res_div_exponent`, values `0`–`4`); its description says it divides the flare resolution by a power of two. This is a resolution control, not an on/off switch, and the project marks it untested, so it is not a verified fix for HDR or frame-generation artifacts. If you experiment with it, change only this value at a time and restore the original value if the image gets worse. For a useful bug report, include the Larp build, GPU/driver, HDR state, frame-generation mode, and a comparison with HDR or frame generation disabled.
+
+---
+
+### 10. How do I enable the local GTA+ membership override?
+
+Use the supported original EXE. Set `gta_plus = on` under `[layer]` in
+`data\7952987A\settings.ini`, in the package's `options.ini`, or set
+`LARP_GTA_PLUS=1` after the launcher's `LARP_*` cleanup block. The environment
+wins, then settings, then package options. The default is off; restart to apply.
+
+Before starting the title, Larp checks its build and the two function entries,
+then hooks only the local GTA+ membership results in memory. The original EXE
+and its build hash stay intact. Other membership types, product keys and store
+licence answers keep their original behavior. The log reports `GTA+: local membership hooks installed in memory`.
+
+This is a local override, not a Microsoft subscription or a Rockstar ROS session.
+It requires no GTA+ store product id, catalogue simulation or edited EXE.
