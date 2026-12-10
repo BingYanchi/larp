@@ -31,6 +31,36 @@ The bundled `series-s.cmd` and `series-x.cmd` launchers clear inherited `LARP_*`
 
 The Windows NVIDIA v1.3.0 launcher ignores both files. To override a variable on that version, set it after the cleanup block in `Larp\bin\launch.ps1` and reapply the edit after updating that script. Running `larp.exe run` directly inherits the shell environment.
 
+### Offline store UI preview (experimental)
+
+| Variable | Values | Default | Description |
+|---|---|---|---|
+| `LARP_XSTORE_MOCK` | `0`, `1` | `0` | Supplies a local, synthetic XStore catalog for testing a title's own store UI without an account or store-service requests. Read once on the first catalog call; restart after changing it. |
+
+Set `LARP_XSTORE_MOCK=1` in `user.env` with a launcher that supports it, or
+set it in the shell before running `larp.exe run` directly. Unset it or set
+it to `0` to restore the default offline catalog error.
+
+The catalog contains `LARPMOCK0001` (`larp.preview.addon`, Durable) and
+`LARPMOCK0002` (`larp.preview.consumable`, Consumable), with English sample
+names, descriptions, one SKU each and illustrative USD prices. Associated
+queries honor product-kind filters and page sizes; ID lookups return only
+these sample IDs. The samples contain no artwork, videos or purchasable
+availabilities. No game assets or real product listings are bundled.
+
+Entitlements stay empty and sample licences stay invalid. Purchases,
+redemption, installation, external Store pages, balances and service tokens
+keep their offline errors. The game licence is unchanged. This mode does
+not sign in to Xbox services or provide publisher-service responses. A title
+may reject unfamiliar offer tokens, require artwork, or check connectivity
+before querying XStore; enabling this mode does not establish that its store
+screen (including error `0x50040000`) will open.
+
+This switch is temporary for compatibility testing: after title-level
+validation, replace the synthetic fixtures with verified local catalog
+support and remove `LARP_XSTORE_MOCK`; if the title never reaches XStore,
+remove the experiment rather than adding further connectivity switches.
+
 ### Input, Mouse & DualSense
 | Variable | Values | Default | Description |
 |---|---|---|---|

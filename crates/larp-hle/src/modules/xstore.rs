@@ -3,11 +3,16 @@
 //! needs the store service (catalog, consumables, purchase and update
 //! pages, collection ids, update checks) fails with the documented store
 //! network error.
+//! `LARP_XSTORE_MOCK=1` supplies a synthetic, unowned catalog for UI testing.
 #![allow(clippy::not_unsafe_ptr_arg_deref)]
 
-use std::ffi::{c_char, c_void};
+mod catalog;
 
-use super::xasync::{self, AsyncBlock, E_ILLEGAL_METHOD_CALL};
+use std::collections::HashMap;
+use std::ffi::{c_char, c_void};
+use std::sync::{LazyLock, Mutex};
+
+use super::xasync::{self, AsyncBlock, E_ILLEGAL_METHOD_CALL, E_INVALIDARG};
 use super::xgameruntime::{
     Guid, HRESULT, Interface, Methods, Object, S_OK, add_ref, missing, put, put_string, text, token,
 };
@@ -48,15 +53,70 @@ pub const NETWORK_ERROR: HRESULT = 0x8924_5301_u32 as i32;
 type This = *const Object;
 type Handle = *const c_void;
 
-/// Contexts and product queries hold nothing (queries are always empty),
-/// so their handles are fixed addresses. A licence handle says whether it
-/// is valid by which address it is.
+/// Contexts, empty queries and licences need no allocated state.
 static CONTEXT: u8 = 0;
 static QUERY: u8 = 0;
 static VALID: u8 = 0;
 static INVALID: u8 = 0;
 fn handle(of: &'static u8) -> Handle {
     (of as *const u8).cast()
+}
+
+static MOCK: LazyLock<bool> = LazyLock::new(|| {
+    let enabled = larp_core::switch::on("LARP_XSTORE_MOCK");
+    if enabled {
+        tracing::info!("store: offline sample catalog enabled; purchases remain unavailable");
+    }
+    enabled
+});
+
+/// Pages are immutable snapshots. Allocate a handle only when the caller
+/// consumes the async result, so an abandoned/cancelled call leaks no query.
+#[repr(C)]
+#[derive(Clone, Copy, Default)]
+struct Query {
+    mask: u32,
+    offset: u32,
+    per_page: u32,
+}
+// SAFETY: three u32 fields cover all bytes, without implicit padding.
+unsafe impl xasync::FlatBytes for Query {}
+const _: () = assert!(size_of::<Query>() == 12);
+
+static QUERIES: LazyLock<Mutex<HashMap<usize, Query>>> = LazyLock::new(Mutex::default);
+
+fn page(query: Query) -> impl Iterator<Item = &'static catalog::Product> {
+    catalog::PRODUCTS
+        .iter()
+        .enumerate()
+        .filter(move |(i, _)| query.mask & (1 << i) != 0)
+        .map(|(_, product)| product)
+        .skip(query.offset as usize)
+        .take(query.per_page as usize)
+}
+
+fn query(handle: Handle) -> Option<Query> {
+    if handle == self::handle(&QUERY) {
+        Some(Query::default())
+    } else {
+        QUERIES
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .get(&(handle as usize))
+            .copied()
+    }
+}
+
+fn more(query: Query) -> bool {
+    query.offset.saturating_add(query.per_page) < query.mask.count_ones()
+}
+
+fn finish_query(block: *mut AsyncBlock, query: Query) -> HRESULT {
+    xasync::finished_with(
+        block,
+        (&raw const QUERY_CALL).cast(),
+        Ok(xasync::bytes(query)),
+    )
 }
 
 /// Identifies our calls on a block: one per result shape.
@@ -82,11 +142,69 @@ extern "system" fn close(_: This, _: Handle) {}
 extern "system" fn associated_products_async(
     _: This,
     _: Handle,
-    _kinds: u32,
-    _per_page: u32,
+    kinds: u32,
+    per_page: u32,
     block: *mut AsyncBlock,
 ) -> HRESULT {
-    offline(block, "associated products")
+    associated_query(*MOCK, kinds, per_page, block)
+}
+
+fn associated_query(mock: bool, kinds: u32, per_page: u32, block: *mut AsyncBlock) -> HRESULT {
+    if !mock {
+        return offline(block, "associated products");
+    }
+    if per_page == 0 {
+        return E_INVALIDARG;
+    }
+    finish_query(
+        block,
+        Query {
+            mask: catalog::mask(kinds),
+            offset: 0,
+            per_page,
+        },
+    )
+}
+
+/// Detail lookups return only known sample IDs; never fabricate a listing
+/// or entitlement for a real service product requested by the title.
+extern "system" fn products_async(
+    _: This,
+    _: Handle,
+    kinds: u32,
+    ids: *const *const c_char,
+    count: usize,
+    _actions: *const *const c_char,
+    _action_count: usize,
+    block: *mut AsyncBlock,
+) -> HRESULT {
+    if !*MOCK {
+        return offline(block, "products by id");
+    }
+    if count == 0 || count > 100 || ids.is_null() {
+        return E_INVALIDARG;
+    }
+    // SAFETY: the title supplies count pointers; checked the array is non-null.
+    let ids = unsafe { std::slice::from_raw_parts(ids, count) };
+    let mut mask = 0;
+    for id in ids {
+        let Some(id) = text(*id) else {
+            return E_INVALIDARG;
+        };
+        for (i, product) in catalog::PRODUCTS.iter().enumerate() {
+            if text(product.store_id).as_deref() == Some(&id) {
+                mask |= 1 << i;
+            }
+        }
+    }
+    finish_query(
+        block,
+        Query {
+            mask: mask & catalog::mask(kinds),
+            offset: 0,
+            per_page: 100,
+        },
+    )
 }
 
 /// The user owns no add-ons: an empty query.
@@ -97,30 +215,68 @@ extern "system" fn entitled_products_async(
     _per_page: u32,
     block: *mut AsyncBlock,
 ) -> HRESULT {
-    xasync::finished_with(
-        block,
-        (&raw const QUERY_CALL).cast(),
-        Ok(xasync::bytes(handle(&QUERY))),
-    )
+    finish_query(block, Query::default())
 }
 extern "system" fn query_result(_: This, block: *mut AsyncBlock, out: *mut Handle) -> HRESULT {
-    xasync::result(block, (&raw const QUERY_CALL).cast(), out)
+    if out.is_null() {
+        return E_INVALIDARG;
+    }
+    let mut query = Query::default();
+    let hr = xasync::result(block, (&raw const QUERY_CALL).cast(), &mut query);
+    if hr < 0 {
+        return hr;
+    }
+    let result = if query.mask == 0 {
+        handle(&QUERY)
+    } else {
+        let id = token() as usize;
+        QUERIES
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .insert(id, query);
+        id as Handle
+    };
+    put(out, result)
 }
-/// Empty, so the callback never runs.
+
+type ProductCallback = extern "system" fn(*const catalog::Product, *mut c_void) -> bool;
+
 extern "system" fn enumerate_products(
     _: This,
-    _: Handle,
-    _: *mut c_void,
-    _: *const c_void,
+    handle: Handle,
+    context: *mut c_void,
+    callback: Option<ProductCallback>,
 ) -> HRESULT {
+    let (Some(query), Some(callback)) = (query(handle), callback) else {
+        return E_INVALIDARG;
+    };
+    // No lock is held across title code: callbacks may re-enter or close queries.
+    for product in page(query) {
+        if !callback(product, context) {
+            break;
+        }
+    }
     S_OK
 }
-extern "system" fn has_more_pages(_: This, _: Handle) -> bool {
-    false
+extern "system" fn has_more_pages(_: This, handle: Handle) -> bool {
+    query(handle).is_some_and(more)
 }
-/// There is no next page to ask for.
-extern "system" fn next_page_async(_: This, _: Handle, block: *mut AsyncBlock) -> HRESULT {
-    xasync::finished(block, (&raw const QUERY_CALL).cast(), E_ILLEGAL_METHOD_CALL)
+extern "system" fn next_page_async(_: This, handle: Handle, block: *mut AsyncBlock) -> HRESULT {
+    let Some(mut query) = query(handle) else {
+        return E_INVALIDARG;
+    };
+    if !more(query) {
+        return xasync::finished(block, (&raw const QUERY_CALL).cast(), E_ILLEGAL_METHOD_CALL);
+    }
+    query.offset += query.per_page;
+    finish_query(block, query)
+}
+
+extern "system" fn close_query(_: This, handle: Handle) {
+    QUERIES
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .remove(&(handle as usize));
 }
 
 fn license_for(owned: bool, block: *mut AsyncBlock) -> HRESULT {
@@ -376,8 +532,8 @@ static VTABLE: Methods<76> = Methods([
     close as *const (),                      // 0x20
     associated_products_async as *const (),  // 0x28
     query_result as *const (),               // 0x30
-    missing::<7> as *const (),               // 0x38 products by id
-    missing::<8> as *const (),               // 0x40
+    products_async as *const (),             // 0x38 products by id
+    query_result as *const (),               // 0x40
     entitled_products_async as *const (),    // 0x48
     query_result as *const (),               // 0x50
     missing::<11> as *const (),              // 0x58 product for the game
@@ -388,7 +544,7 @@ static VTABLE: Methods<76> = Methods([
     has_more_pages as *const (),             // 0x80
     next_page_async as *const (),            // 0x88
     query_result as *const (),               // 0x90
-    close as *const (),                      // 0x98 a product query
+    close_query as *const (),                // 0x98 a product query
     license_for_package_async as *const (),  // 0xa0
     license_result as *const (),             // 0xa8
     is_license_valid as *const (),           // 0xb0
@@ -419,11 +575,11 @@ static VTABLE: Methods<76> = Methods([
     missing::<47> as *const (),              // 0x178
     missing::<48> as *const (),              // 0x180
     purchase_ui_async as *const (),          // 0x188
-    missing::<50> as *const (),              // 0x190
+    status as *const (),                     // 0x190 purchase result
     missing::<51> as *const (),              // 0x198 rate and review
     missing::<52> as *const (),              // 0x1a0
     redeem_ui_async as *const (),            // 0x1a8
-    missing::<54> as *const (),              // 0x1b0
+    status as *const (),                     // 0x1b0 redeem result
     updates_async as *const (),              // 0x1b8
     count_status as *const (),               // 0x1c0
     array_status as *const (),               // 0x1c8
@@ -448,6 +604,10 @@ static VTABLE: Methods<76> = Methods([
 ]);
 
 #[cfg(test)]
+#[path = "xstore/tests.rs"]
+mod preview_tests;
+
+#[cfg(test)]
 mod tests {
     use super::*;
 
@@ -467,7 +627,10 @@ mod tests {
             callback: None,
             internal: [0; 4],
         };
-        assert_eq!(game_license_async(std::ptr::null(), std::ptr::null_mut(), &mut block), 0);
+        assert_eq!(
+            game_license_async(std::ptr::null(), std::ptr::null_mut(), &mut block),
+            0
+        );
         let mut out = std::mem::MaybeUninit::<GameLicense>::zeroed();
         assert_eq!(
             game_license_result(std::ptr::null(), &mut block, out.as_mut_ptr()),
