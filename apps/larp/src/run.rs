@@ -217,6 +217,16 @@ pub fn run(
     larp_hle::modules::placement::start();
     // The settings file before the hooks that read it.
     larp_hle::settings::load(larp_hle::runtime::title().settings_file());
+    // The local membership override is independent of store add-on licences.
+    let gta_plus = larp_hle::modules::xstore::gta_plus_enabled();
+    println!(
+        "membership     GTA+: {}",
+        if gta_plus {
+            "local override enabled (gta_plus)"
+        } else {
+            "original title behavior (gta_plus is off)"
+        }
+    );
     if let Some(res) = larp_hle::settings::requested_resolution() {
         let series_s = matches!(console, Console::SeriesS);
         if matches!(res, (3440, 1440) | (5120, 1440)) {
@@ -308,6 +318,8 @@ pub fn run(
     larp_hle::runtime::set_title_dll_loader(Box::new(move |file| {
         late.load(file, show).map_err(|e| format!("{e:#}"))
     }));
+    // SAFETY: the verified image is mapped and no title thread has started.
+    unsafe { crate::gta_plus::install(&hash, image.base(), gta_plus)? };
     // Start only after setup succeeds, immediately before title code can run.
     // The guard joins its worker before the mapped image is released.
     let _title_watchdog = quiet_title_watchdog(image.base(), &original_hash);

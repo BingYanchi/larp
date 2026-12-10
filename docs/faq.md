@@ -97,3 +97,19 @@ On foot, `controls.ini` bindings are independent, not context-sensitive override
 - **Defaults:** a direct `larp.exe` run uses `%LOCALAPPDATA%\larp\cache` for derived data and `%LOCALAPPDATA%\larp\data` for saves and settings; on Linux both default under `$XDG_CACHE_HOME/larp`, else `~/.cache/larp`. The packaged Windows launchers set them to `Larp\cache` and `Larp\data`.
 - **Moving them:** set `LARP_CACHE_DIR` and `LARP_DATA_DIR` in the environment that starts `larp.exe`, or launch `larp.exe` directly. The compiled pipeline cache can be moved separately with `LARP_PIPELINE_CACHE_DIR` or `pipeline_cache_dir` in `data\<title id>\settings.ini`. `larp.exe config` prints the paths actually in use.
 - **What is safe:** `cache` is derived data and can be recreated; `data` holds saves and must be kept. Both must stay outside the larp source tree, which refuses game-derived output inside it.
+
+---
+
+### 13. How do I enable the local GTA+ membership override?
+Use the supported original EXE. Set `gta_plus = on` under `[layer]` in
+`data\7952987A\settings.ini`, in the package's `options.ini`, or set
+`LARP_GTA_PLUS=1` after the launcher's `LARP_*` cleanup block. The environment
+wins, then settings, then package options. The default is off; restart to apply.
+
+Before starting the title, Larp checks its build and the two function entries,
+then hooks only the local GTA+ membership results in memory. The original EXE
+and its build hash stay intact. Other membership types, product keys and store
+licence answers keep their original behavior. The log reports `GTA+: local membership hooks installed in memory`.
+
+This is a local override, not a Microsoft subscription or a Rockstar ROS session.
+It requires no GTA+ store product id, catalogue simulation or edited EXE.

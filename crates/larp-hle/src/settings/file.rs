@@ -231,7 +231,14 @@ pub(super) fn default_text() -> String {
          ; Keep warmed graphics pipelines resident in system RAM. Enable only on PCs with 64 GB\n\
          ; or more of installed system RAM and sufficient commit headroom.\n\
          ; Values: default (off), off, on. Takes effect at the next start. LARP_KEEP_GRAPHICS_PIPELINES wins.\n\
-         keep_graphics_pipelines = default\n",
+         keep_graphics_pipelines = default\n\
+         \n\
+         ; Local GTA+ membership override, applied in memory before the title starts.\n\
+         ; Requires the supported original EXE; the file and build hash stay unchanged.\n\
+         ; Other membership types and product keys keep their original behavior.\n\
+         ; Also read from gta_plus in options.ini and LARP_GTA_PLUS (highest priority).\n\
+         ; Values: default (off), on, off. Restart after changing this option.\n\
+         gta_plus = default\n",
     );
     out
 }
