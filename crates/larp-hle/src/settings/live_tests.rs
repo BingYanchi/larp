@@ -52,6 +52,7 @@ fn menu_changes_weather_and_effects_without_waiting_for_the_title_manager() {
     for (key, effect) in [
         ("vignette", crate::screenfx::Effect::Vignette),
         ("film_grain", crate::screenfx::Effect::FilmGrain),
+        ("lens_flares", crate::screenfx::Effect::LensFlares),
     ] {
         let index = state.opts.iter().position(|o| o.def.key == key).unwrap();
         menu::change(&mut state, index, Some(0));
@@ -76,6 +77,7 @@ fn runtime_rows_and_hdr_ranges_are_registered() {
         "weather_fix",
         "vignette",
         "film_grain",
+        "lens_flares",
         "hdr_paper_white",
     ] {
         let setting = SETTINGS.iter().find(|s| s.key == key).unwrap();
@@ -96,6 +98,7 @@ fn runtime_rows_and_hdr_ranges_are_registered() {
         "weather_fix",
         "vignette",
         "film_grain",
+        "lens_flares",
     ] {
         assert!(
             defaults.contains(&format!("{key} = default")),

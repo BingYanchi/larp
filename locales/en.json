@@ -490,6 +490,8 @@
         "setting.hdr_paper_white.label": "HDR paper white (nits)",
         "setting.hdr_peak_nits.about": "The display's peak brightness as the title is told it, which its HDR tone mapping aims at. Default is what the display reports.",
         "setting.hdr_peak_nits.label": "HDR peak brightness (nits)",
+        "setting.lens_flares.about": "Experimental: the flares bright lights and the sun leave on the lens. Off removes them. Not yet confirmed in game. Game build 1.0.2.1 only.",
+        "setting.lens_flares.label": "Lens flares",
         "setting.vignette.about": "The darkened corners and edges of the picture, also when aiming or moving fast. Off removes them. Game build 1.0.2.1 only.",
         "setting.vignette.label": "Vignette",
         "setting.weather_fix.about": "Experimental: puts right the title's stuck weather: expired weather holds, weather locks that scripts leave behind, and the season of the story chapter reached. Weather still changes slowly, by the title's own schedule. Game build 1.0.2.1 only.",

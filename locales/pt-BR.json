@@ -489,6 +489,8 @@
         "setting.hdr_paper_white.label": "Branco de papel HDR (nits)",
         "setting.hdr_peak_nits.about": "O brilho de pico da tela como é informado ao jogo, que o mapeamento de tons HDR dele usa como alvo. O padrão é o que a tela informa.",
         "setting.hdr_peak_nits.label": "Brilho de pico HDR (nits)",
+        "setting.lens_flares.about": "Experimental: os reflexos que luzes fortes e o sol deixam na lente. Desligado os remove. Ainda não confirmado no jogo. Apenas versão 1.0.2.1 do jogo.",
+        "setting.lens_flares.label": "Reflexos de lente",
         "setting.vignette.about": "Os cantos e as bordas escurecidos da imagem, inclusive ao mirar ou andar rápido. Desligado os remove. Somente versão 1.0.2.1.",
         "setting.vignette.label": "Vinheta",
         "setting.weather_fix.about": "Experimental: corrige o clima travado do jogo: retenções de clima expiradas, bloqueios de clima deixados por scripts e a estação do capítulo da história alcançado. O clima continua mudando devagar, conforme o cronograma do próprio jogo. Somente versão 1.0.2.1 do jogo.",

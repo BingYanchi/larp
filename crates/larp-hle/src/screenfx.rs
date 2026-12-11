@@ -1,5 +1,5 @@
 //! The title's screen effects that can be turned off, build 1.0.2.1 only:
-//! the settings' `vignette` and `film_grain` rows.
+//! the settings' `vignette`, `film_grain` and `lens_flares` rows.
 //!
 //! Once a frame the title builds its post-processing settings from the
 //! frame's time-of-day values (one `f32` a variable) and the vignettes asked
@@ -16,11 +16,13 @@
 //!   bottom and sides) white, which is its default;
 //! - the film grain: `postfx_noise` 0, which is its default (what the title
 //!   itself has where no time of day gives it one);
+//! - the lens flares: `postfx_lens_flares_intensity` 0.
 //!
 //! How a variable's index is known: the title's table of them (0x1465d9a20,
 //! 24 bytes a variable: its index, its name's hash, its default) has the
 //! name's hash at that index, and the builder reads the value at that index
-//! itself (`VALUES + 4 * index`).
+//! itself (`VALUES + 4 * index`). The grain and the flares were not yet
+//! watched in game with their rows off, which their rows say.
 
 use std::cell::RefCell;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
@@ -55,28 +57,32 @@ const VIGNETTE: &[Neutral] = &[
 
 /// `postfx_noise`.
 const FILM_GRAIN: &[Neutral] = &[(0x28f, 1, 0.0)];
+/// `postfx_lens_flares_intensity`.
+const LENS_FLARES: &[Neutral] = &[(0x33c, 1, 0.0)];
 
 /// A screen effect of the title's with a row of its own.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Effect {
     Vignette,
     FilmGrain,
+    LensFlares,
 }
 
 impl Effect {
-    pub const ALL: [Effect; 2] = [Effect::Vignette, Effect::FilmGrain];
+    pub const ALL: [Effect; 3] = [Effect::Vignette, Effect::FilmGrain, Effect::LensFlares];
 
     /// The variables that leave it out, and their values.
     const fn neutral(self) -> &'static [Neutral] {
         match self {
             Effect::Vignette => VIGNETTE,
             Effect::FilmGrain => FILM_GRAIN,
+            Effect::LensFlares => LENS_FLARES,
         }
     }
 }
 
 /// Whether each effect is left out, by its place in [`Effect::ALL`].
-static OFF: [AtomicBool; 2] = [AtomicBool::new(false), AtomicBool::new(false)];
+static OFF: [AtomicBool; 3] = [AtomicBool::new(false), AtomicBool::new(false), AtomicBool::new(false)];
 static BASE: AtomicUsize = AtomicUsize::new(0);
 static RETURN_STUB: AtomicUsize = AtomicUsize::new(0);
 
@@ -111,7 +117,7 @@ pub fn is_off(effect: Effect) -> bool {
 
 /// The effects of `off` (by their place in [`Effect::ALL`]) that are left
 /// out.
-fn left_out(off: [bool; 2]) -> impl Iterator<Item = Effect> {
+fn left_out(off: [bool; 3]) -> impl Iterator<Item = Effect> {
     Effect::ALL.into_iter().filter(move |&e| off[e as usize])
 }
 
@@ -180,7 +186,7 @@ unsafe extern "C" fn building(regs: *mut Regs) {
     let base = BASE.load(Ordering::Acquire);
     let values = (base + VALUES) as *mut f32;
     let stub = RETURN_STUB.load(Ordering::Acquire);
-    if off == [false; 2] || stub == 0 {
+    if off == [false; 3] || stub == 0 {
         return;
     }
     UNDER_WAY.with_borrow_mut(|under_way| {
@@ -225,13 +231,13 @@ unsafe extern "C" fn built(_rax: u64, back_to: *mut u64) {
 /// `base` is the mapped title image and no title thread runs yet.
 pub unsafe fn install(blake3_hex: &str, base: usize) {
     if !blake3_hex.to_ascii_lowercase().starts_with(BUILD_1_0_2_1) {
-        tracing::warn!("screen effects: not for this build, the vignette and film grain options do nothing");
+        tracing::warn!("screen effects: not for this build, the vignette, film grain and lens flares options do nothing");
         return;
     }
     let stub = match callhook::after_stub(built) {
         Ok(stub) => stub,
         Err(e) => {
-            tracing::warn!(error = %e, "screen effects: no return stub, the vignette and film grain options do nothing");
+            tracing::warn!(error = %e, "screen effects: no return stub, the vignette, film grain and lens flares options do nothing");
             return;
         }
     };
@@ -239,8 +245,8 @@ pub unsafe fn install(blake3_hex: &str, base: usize) {
     RETURN_STUB.store(stub, Ordering::Release);
     // SAFETY: the caller's promise; the bytes are checked to be that call first.
     match unsafe { callhook::redirect_call(base + BUILD_CALL_SITE, base + BUILDER, building) } {
-        Ok(()) => tracing::info!("screen effects: hook installed (F10: vignette, film grain)"),
-        Err(e) => tracing::warn!(error = %e, "screen effects: not hooked, the vignette and film grain options do nothing"),
+        Ok(()) => tracing::info!("screen effects: hook installed (F10: vignette, film grain, lens flares)"),
+        Err(e) => tracing::warn!(error = %e, "screen effects: not hooked, the vignette, film grain and lens flares options do nothing"),
     }
 }
 
@@ -288,9 +294,30 @@ mod tests {
     }
 
     #[test]
-    fn the_grain_is_one_variable_made_zero() {
-        // postfx_noise, as the title's table of variables has it.
+    fn the_grain_and_the_flares_are_one_variable_each_made_zero() {
+        // postfx_noise and postfx_lens_flares_intensity, as the title's
+        // table of variables has them.
         assert_eq!(Effect::FilmGrain.neutral(), &[(0x28f, 1, 0.0)]);
+        assert_eq!(Effect::LensFlares.neutral(), &[(0x33c, 1, 0.0)]);
+    }
+
+    #[test]
+    fn several_effects_off_together_all_come_back() {
+        let before = values();
+        let mut now = before.clone();
+        let mut saved = Vec::new();
+        let off = [true, false, true];
+        assert_eq!(left_out(off).collect::<Vec<_>>(), [Effect::Vignette, Effect::LensFlares]);
+        for effect in left_out(off) {
+            // SAFETY: an array holding every index named.
+            unsafe { neutralise(now.as_mut_ptr(), effect.neutral(), &mut saved) };
+        }
+        assert_eq!(now[0x33c], 0.0);
+        assert_eq!(now[0x28f], before[0x28f], "the grain stays");
+        // SAFETY: as above.
+        unsafe { put_back(now.as_mut_ptr(), &mut saved) };
+        assert_eq!(now, before);
+        assert_eq!(left_out([false; 3]).count(), 0, "nothing is left out by default");
     }
 
     #[test]

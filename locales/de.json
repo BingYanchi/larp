@@ -493,6 +493,8 @@
         "setting.hdr_paper_white.label": "HDR-Papierweiß (Nits)",
         "setting.hdr_peak_nits.about": "Die Spitzenhelligkeit des Bildschirms, wie sie dem Spiel gemeldet wird; darauf zielt sein HDR-Tonemapping. Standard ist der Wert, den der Bildschirm meldet.",
         "setting.hdr_peak_nits.label": "HDR-Spitzenhelligkeit (Nits)",
+        "setting.lens_flares.about": "Experimentell: die Linsenreflexe heller Lichter und der Sonne. Aus entfernt sie. Im Spiel noch nicht bestätigt. Nur Spielversion 1.0.2.1.",
+        "setting.lens_flares.label": "Linsenreflexe",
         "setting.vignette.about": "Die abgedunkelten Ecken und Ränder des Bildes, auch beim Zielen oder schnellen Fahren. Aus entfernt sie. Nur Spielversion 1.0.2.1.",
         "setting.vignette.label": "Vignette",
         "setting.weather_fix.about": "Experimentell: behebt das festhängende Wetter des Spiels: abgelaufene Wetter-Haltezeiten, von Skripten zurückgelassene Wettersperren und die Jahreszeit des erreichten Story-Kapitels. Das Wetter wechselt weiterhin langsam, nach dem Zeitplan des Spiels. Nur Spielversion 1.0.2.1.",

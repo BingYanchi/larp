@@ -83,7 +83,7 @@ Two possibilities:
 ---
 
 ### 9. Can I disable lens flares or the vignette effect?
-On game build 1.0.2.1, F10 → Display → Screen effects (Classic: Picture) has **Vignette** and **Film grain** switches. They update the running post-processing hook and can be turned off and back on without restarting or rebuilding shaders. Film grain remains experimental and needs in-game visual verification. The older **Lens flare resolution shift** option changes resolution rather than switching the effect off.
+On game build 1.0.2.1, F10 → Display → Screen effects (Classic: Picture) has separate **Vignette**, **Film grain**, and **Lens flares** switches. They update the running post-processing hook and can be turned off and back on without restarting or rebuilding shaders. Film grain and lens flares remain experimental and need in-game visual verification. The older **Lens flare resolution shift** option changes resolution rather than switching the effect off.
 
 ---
 

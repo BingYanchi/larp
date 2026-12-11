@@ -490,6 +490,8 @@
         "setting.hdr_paper_white.label": "HDR kağıt beyazı (nit)",
         "setting.hdr_peak_nits.about": "Ekranın oyuna bildirilen en yüksek parlaklığı; oyunun HDR ton eşlemesi bunu hedefler. Varsayılan, ekranın bildirdiği değerdir.",
         "setting.hdr_peak_nits.label": "HDR en yüksek parlaklık (nit)",
+        "setting.lens_flares.about": "Deneysel: parlak ışıkların ve güneşin mercekte bıraktığı parlamalar. Kapalı, onları kaldırır. Oyunda henüz doğrulanmadı. Yalnızca oyun sürümü 1.0.2.1.",
+        "setting.lens_flares.label": "Mercek parlamaları",
         "setting.vignette.about": "Görüntünün karartılmış köşe ve kenarları, nişan alırken veya hızlı giderken de. Kapalı bunları kaldırır. Yalnızca 1.0.2.1 sürümü.",
         "setting.vignette.label": "Vinyet",
         "setting.weather_fix.about": "Deneysel: oyunun takılı kalan hava durumunu düzeltir: süresi dolmuş hava beklemeleri, betiklerin geride bıraktığı hava kilitleri ve ulaşılan hikâye bölümünün mevsimi. Hava yine yavaş, oyunun kendi takvimine göre değişir. Yalnızca oyun sürümü 1.0.2.1.",

@@ -62,6 +62,7 @@ pub enum Target {
     HdrPeakNits,
     Vignette,
     FilmGrain,
+    LensFlares,
     WeatherFix,
     /// Display language for the layer's menu, overlay and advisor
     /// (`larp_core::i18n`): index into `LANGUAGE_TAGS`, or `None` for auto.
@@ -94,7 +95,7 @@ impl Target {
             Target::HdrOutput | Target::WeatherFix => Some("off"),
             Target::HdrPaperWhite => Some("150 nits"),
             Target::HdrPeakNits => Some("the display's own"),
-            Target::Vignette | Target::FilmGrain => Some("on"),
+            Target::Vignette | Target::FilmGrain | Target::LensFlares => Some("on"),
             Target::FirstPerson => Some("off"),
         }
     }
@@ -120,6 +121,7 @@ impl Target {
             | Target::HdrPeakNits
             | Target::Vignette
             | Target::FilmGrain
+            | Target::LensFlares
             | Target::WeatherFix
             | Target::FirstPerson
             | Target::Language => false,
@@ -497,6 +499,16 @@ pub const SETTINGS: &[Setting] = &[
         label: "Film grain",
         about: "Experimental: the noise the title lays over the picture. Off removes it. Not yet confirmed in game. Game build 1.0.2.1 only.",
         target: Target::FilmGrain,
+        choices: SWITCH,
+        when: When::Now,
+        env: None,
+    },
+    Setting {
+        key: "lens_flares",
+        page: Page::Picture,
+        label: "Lens flares",
+        about: "Experimental: the flares bright lights and the sun leave on the lens. Off removes them. Not yet confirmed in game. Game build 1.0.2.1 only.",
+        target: Target::LensFlares,
         choices: SWITCH,
         when: When::Now,
         env: None,

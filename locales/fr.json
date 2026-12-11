@@ -493,6 +493,8 @@
         "setting.hdr_paper_white.label": "Blanc papier HDR (nits)",
         "setting.hdr_peak_nits.about": "La luminosité maximale de l'écran telle qu'elle est indiquée au jeu, que vise son mappage tonal HDR. Par défaut, celle que l'écran annonce.",
         "setting.hdr_peak_nits.label": "Luminosité maximale HDR (nits)",
+        "setting.lens_flares.about": "Expérimental : les reflets que les lumières vives et le soleil laissent sur l'objectif. Désactivé les retire. Pas encore confirmé en jeu. Version 1.0.2.1 du jeu uniquement.",
+        "setting.lens_flares.label": "Reflets d'objectif",
         "setting.vignette.about": "Les coins et bords assombris de l'image, y compris en visant ou en allant vite. Désactivé les supprime. Version 1.0.2.1 uniquement.",
         "setting.vignette.label": "Vignettage",
         "setting.weather_fix.about": "Expérimental : corrige la météo bloquée du jeu : maintiens de météo expirés, verrous de météo laissés par les scripts et saison du chapitre de l'histoire atteint. La météo change toujours lentement, selon le calendrier du jeu. Version 1.0.2.1 du jeu uniquement.",
