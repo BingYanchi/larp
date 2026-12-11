@@ -41,3 +41,21 @@ If you use a third-party `MFGUnlocker.dll` or `winmm.dll` (for example on RTX 20
 
 > [!NOTE]
 > On RTX 20/30, an external unlocker's NGX detours can break DLSS SuperSampling (`0xBAD00004`, `#818`/`#1080`) while Streamline Frame Generation continues to work; see [docs/environment-variables.md](../environment-variables.md) for details.
+## Safe log merge for the package's PowerShell launcher
+
+`Complete-LarpLog.ps1` is a helper for `bin\launch.ps1`, rather than the `.bat` templates above. Copy it into `bin\` and replace the block after `$p.WaitForExit()` with:
+
+```powershell
+$gameExitCode = $p.ExitCode
+$p.Dispose()
+. (Join-Path $bin 'Complete-LarpLog.ps1')
+$null = Complete-LarpLog -LogPath $log -ErrorPath "$log.err"
+Write-Host "exit $gameExitCode"
+exit $gameExitCode
+```
+
+The helper retries transient file locks before appending, preserves stderr if the destination stays locked, copies bytes without changing their encoding, and keeps a logging error from masking the title's exit code. Run its regression checks with Windows PowerShell 5.1 or PowerShell 7:
+
+```powershell
+./tools/launcher-tests/test-log-merge.ps1 -Helper ./docs/launchers/Complete-LarpLog.ps1
+```
