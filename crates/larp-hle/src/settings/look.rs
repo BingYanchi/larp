@@ -759,7 +759,7 @@ fn view(s: &State) -> View {
         Some(&Item::Start(i)) => {
             let o = &super::extra::STARTS[i];
             let at = super::extra::current(s, i);
-            let mut notes = if matches!(o.key, "display_mode" | "graphics_preset") || o.key.starts_with("panel_") {
+            let mut notes = if matches!(o.key, "display_mode" | "graphics_preset" | "vehicle_auto_center") || o.key.starts_with("panel_") {
                 Vec::new()
             } else {
                 vec![t("look.console.next").to_owned()]

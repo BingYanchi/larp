@@ -21,7 +21,7 @@ pub(super) enum Store {
     Controls,
 }
 
-/// A row the layer takes at its next start.
+/// A controls or startup row; live controls also update the running store.
 pub(super) struct Start {
     pub(super) key: &'static str,
     pub(super) store: Store,
@@ -235,6 +235,10 @@ pub(super) fn current(s: &State, i: usize) -> usize {
         // (What shows now: F9 changes it too.)
         return larp_gpu::overlay::perf::size() as usize;
     }
+    if o.key == "vehicle_auto_center" {
+        let value = crate::modules::gameinput::mouse::vehicle_auto_center_mode().ini_value();
+        return o.values.iter().position(|(v, _)| *v == value).unwrap_or(0);
+    }
     let kept = match o.store {
         Store::Menu => menu::value(s, o.key),
         Store::Controls => controls_value(o.key),
@@ -278,10 +282,23 @@ pub(super) fn set(s: &mut State, i: usize, to: usize) {
     match o.store {
         Store::Menu => menu::set_value(s, o.key, (to != default_of(o) && !value.is_empty()).then_some(value)),
         Store::Controls => {
-            if let Err(e) = set_controls_value(o.key, value) {
+            let result = if o.key == "vehicle_auto_center" {
+                use crate::modules::gameinput::mouse;
+                mouse::AutoCenterMode::parse(value)
+                    .ok_or_else(|| format!("invalid auto-center mode: {value}"))
+                    .and_then(mouse::set_vehicle_auto_center_mode)
+                    .map(|_| ())
+            } else {
+                set_controls_value(o.key, value).map_err(|e| e.to_string())
+            };
+            if let Err(e) = result {
                 println!("settings       menu: controls.ini not written ({e})");
             }
         }
+    }
+    if o.key == "vehicle_auto_center" {
+        println!("settings       menu: {} -> {} (live)", o.key, name(o.values[to].1));
+        return;
     }
     if o.key.starts_with("panel_") {
         // At once: the panels read it at their next painting.

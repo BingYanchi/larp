@@ -198,12 +198,6 @@ pub fn keyboard_driving() -> bool {
 pub unsafe fn install(blake3_hex: &str, base: usize) {
     let driving = mouse::keyboard_driving_wanted();
     let ac_mode = mouse::vehicle_auto_center_mode();
-    let hook_auto_center = ac_mode != AutoCenterMode::On || crate::mousehook::active();
-    let weapon_read = mouse::weapon_read_wanted();
-    let flight_keys = mouse::flight_keys_wanted();
-    if !driving && !hook_auto_center && !weapon_read && !flight_keys {
-        return;
-    }
     if !blake3_hex.to_ascii_lowercase().starts_with(BUILD_1_0_2_1) {
         tracing::warn!(
             "vehicle controls: not for this build, keyboard driving and the auto-center switch stay off"
@@ -218,10 +212,9 @@ pub unsafe fn install(blake3_hex: &str, base: usize) {
             "vehicle controls: keyboard driving on (W / S are gas / brake at the wheel)"
         );
     }
-    if hook_auto_center {
-        // SAFETY: the caller's promise.
-        unsafe { install_auto_center(base, ac_mode) };
-    }
+    // Install while title threads are stopped, even in On mode. The F10
+    // setting can then change to Auto or Off without patching live code.
+    unsafe { install_auto_center(base, ac_mode) };
 }
 
 /// # Safety

@@ -1,4 +1,5 @@
 use super::*;
+use crate::modules::gameinput::mouse;
 
 fn temporary(tag: &str) -> PathBuf {
     let nonce = std::time::SystemTime::now()
@@ -69,6 +70,31 @@ fn menu_changes_weather_and_effects_without_waiting_for_the_title_manager() {
             .contains("weather_fix = default")
     );
     std::fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
+fn vehicle_camera_menu_changes_runtime_and_the_controls_file_together() {
+    let guard = mouse::isolate_store_for_test("live-camera-menu");
+    let mut state = test_state(PathBuf::new());
+    let index = extra::STARTS
+        .iter()
+        .position(|s| s.key == "vehicle_auto_center")
+        .unwrap();
+    for value in ["auto", "0", "1", "0", "auto", "1"] {
+        let pick = extra::STARTS[index]
+            .values
+            .iter()
+            .position(|(v, _)| *v == value)
+            .unwrap();
+        extra::set(&mut state, index, pick);
+        assert_eq!(mouse::vehicle_auto_center_mode().ini_value(), value);
+        assert_eq!(extra::current(&state, index), pick);
+        assert!(
+            guard
+                .contents()
+                .contains(&format!("vehicle_auto_center = {value}"))
+        );
+    }
 }
 
 #[test]
