@@ -483,6 +483,8 @@
         "look.section.effects": "Efectos de pantalla",
         "look.section.hdr": "HDR",
         "look.section.weather": "Clima",
+        "setting.film_grain.about": "Experimental: el ruido que el juego superpone a la imagen. Desactivado lo quita. Aún sin confirmar en el juego. Solo versión 1.0.2.1 del juego.",
+        "setting.film_grain.label": "Grano de película",
         "setting.hdr.about": "La imagen en HDR10 en una pantalla que Windows tiene en modo HDR; el juego genera entonces su propia imagen HDR. Desactivado es la imagen SDR.",
         "setting.hdr.label": "Salida HDR10",
         "setting.hdr_paper_white.about": "El brillo de las partes SDR (el HUD y los menús) en una salida HDR10. Se aplica al instante, sin reiniciar.",

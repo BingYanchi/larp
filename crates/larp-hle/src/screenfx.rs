@@ -1,5 +1,5 @@
 //! The title's screen effects that can be turned off, build 1.0.2.1 only:
-//! the settings' `vignette` rows.
+//! the settings' `vignette` and `film_grain` rows.
 //!
 //! Once a frame the title builds its post-processing settings from the
 //! frame's time-of-day values (one `f32` a variable) and the vignettes asked
@@ -14,6 +14,8 @@
 //! - the vignette: `postfx_vignette_intensity` 0 and the requested vignettes
 //!   dropped; and the screen gradient (`postfx_grad_*`, the darkened top,
 //!   bottom and sides) white, which is its default;
+//! - the film grain: `postfx_noise` 0, which is its default (what the title
+//!   itself has where no time of day gives it one);
 //!
 //! How a variable's index is known: the title's table of them (0x1465d9a20,
 //! 24 bytes a variable: its index, its name's hash, its default) has the
@@ -51,26 +53,30 @@ const VIGNETTE: &[Neutral] = &[
     (0x2d1, 6, 1.0),
 ];
 
+/// `postfx_noise`.
+const FILM_GRAIN: &[Neutral] = &[(0x28f, 1, 0.0)];
 
 /// A screen effect of the title's with a row of its own.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Effect {
     Vignette,
+    FilmGrain,
 }
 
 impl Effect {
-    pub const ALL: [Effect; 1] = [Effect::Vignette];
+    pub const ALL: [Effect; 2] = [Effect::Vignette, Effect::FilmGrain];
 
     /// The variables that leave it out, and their values.
     const fn neutral(self) -> &'static [Neutral] {
         match self {
             Effect::Vignette => VIGNETTE,
+            Effect::FilmGrain => FILM_GRAIN,
         }
     }
 }
 
 /// Whether each effect is left out, by its place in [`Effect::ALL`].
-static OFF: [AtomicBool; 1] = [AtomicBool::new(false)];
+static OFF: [AtomicBool; 2] = [AtomicBool::new(false), AtomicBool::new(false)];
 static BASE: AtomicUsize = AtomicUsize::new(0);
 static RETURN_STUB: AtomicUsize = AtomicUsize::new(0);
 
@@ -105,7 +111,7 @@ pub fn is_off(effect: Effect) -> bool {
 
 /// The effects of `off` (by their place in [`Effect::ALL`]) that are left
 /// out.
-fn left_out(off: [bool; 1]) -> impl Iterator<Item = Effect> {
+fn left_out(off: [bool; 2]) -> impl Iterator<Item = Effect> {
     Effect::ALL.into_iter().filter(move |&e| off[e as usize])
 }
 
@@ -174,7 +180,7 @@ unsafe extern "C" fn building(regs: *mut Regs) {
     let base = BASE.load(Ordering::Acquire);
     let values = (base + VALUES) as *mut f32;
     let stub = RETURN_STUB.load(Ordering::Acquire);
-    if off == [false; 1] || stub == 0 {
+    if off == [false; 2] || stub == 0 {
         return;
     }
     UNDER_WAY.with_borrow_mut(|under_way| {
@@ -219,13 +225,13 @@ unsafe extern "C" fn built(_rax: u64, back_to: *mut u64) {
 /// `base` is the mapped title image and no title thread runs yet.
 pub unsafe fn install(blake3_hex: &str, base: usize) {
     if !blake3_hex.to_ascii_lowercase().starts_with(BUILD_1_0_2_1) {
-        tracing::warn!("screen effects: not for this build, the vignette options do nothing");
+        tracing::warn!("screen effects: not for this build, the vignette and film grain options do nothing");
         return;
     }
     let stub = match callhook::after_stub(built) {
         Ok(stub) => stub,
         Err(e) => {
-            tracing::warn!(error = %e, "screen effects: no return stub, the vignette options do nothing");
+            tracing::warn!(error = %e, "screen effects: no return stub, the vignette and film grain options do nothing");
             return;
         }
     };
@@ -233,8 +239,8 @@ pub unsafe fn install(blake3_hex: &str, base: usize) {
     RETURN_STUB.store(stub, Ordering::Release);
     // SAFETY: the caller's promise; the bytes are checked to be that call first.
     match unsafe { callhook::redirect_call(base + BUILD_CALL_SITE, base + BUILDER, building) } {
-        Ok(()) => tracing::info!("screen effects: hook installed (F10: vignette)"),
-        Err(e) => tracing::warn!(error = %e, "screen effects: not hooked, the vignette options do nothing"),
+        Ok(()) => tracing::info!("screen effects: hook installed (F10: vignette, film grain)"),
+        Err(e) => tracing::warn!(error = %e, "screen effects: not hooked, the vignette and film grain options do nothing"),
     }
 }
 
@@ -279,6 +285,12 @@ mod tests {
             unsafe { put_back(now.as_mut_ptr(), &mut saved) };
             assert_eq!(now, before, "{effect:?}");
         }
+    }
+
+    #[test]
+    fn the_grain_is_one_variable_made_zero() {
+        // postfx_noise, as the title's table of variables has it.
+        assert_eq!(Effect::FilmGrain.neutral(), &[(0x28f, 1, 0.0)]);
     }
 
     #[test]

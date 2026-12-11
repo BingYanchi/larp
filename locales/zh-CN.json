@@ -485,6 +485,8 @@
         "look.section.effects": "画面特效",
         "look.section.hdr": "HDR",
         "look.section.weather": "天气",
+        "setting.film_grain.about": "实验性：游戏叠加在画面上的噪点。关闭即可去除。尚未在游戏中确认。仅限游戏版本 1.0.2.1。",
+        "setting.film_grain.label": "胶片颗粒",
         "setting.hdr.about": "在 Windows 已开启 HDR 模式的显示器上以 HDR10 输出画面；此时游戏会生成自己的 HDR 画面。关闭则为 SDR 画面。",
         "setting.hdr.label": "HDR10 输出",
         "setting.hdr_paper_white.about": "HDR10 输出时 SDR 部分（HUD 和菜单）的亮度。立即生效，无需重启。",

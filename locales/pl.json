@@ -481,6 +481,8 @@
         "look.section.effects": "Efekty ekranu",
         "look.section.hdr": "HDR",
         "look.section.weather": "Pogoda",
+        "setting.film_grain.about": "Eksperymentalne: szum, który gra nakłada na obraz. Wyłączenie go usuwa. Jeszcze niepotwierdzone w grze. Tylko wersja gry 1.0.2.1.",
+        "setting.film_grain.label": "Ziarno filmowe",
         "setting.hdr.about": "Obraz w HDR10 na ekranie, który system Windows ma w trybie HDR; gra tworzy wtedy własny obraz HDR. Wyłączone oznacza obraz SDR.",
         "setting.hdr.label": "Wyjście HDR10",
         "setting.hdr_paper_white.about": "Jasność części SDR (HUD i menu) na wyjściu HDR10. Działa od razu, bez ponownego uruchamiania.",

@@ -61,6 +61,7 @@ pub enum Target {
     HdrPaperWhite,
     HdrPeakNits,
     Vignette,
+    FilmGrain,
     WeatherFix,
     /// Display language for the layer's menu, overlay and advisor
     /// (`larp_core::i18n`): index into `LANGUAGE_TAGS`, or `None` for auto.
@@ -93,7 +94,7 @@ impl Target {
             Target::HdrOutput | Target::WeatherFix => Some("off"),
             Target::HdrPaperWhite => Some("150 nits"),
             Target::HdrPeakNits => Some("the display's own"),
-            Target::Vignette => Some("on"),
+            Target::Vignette | Target::FilmGrain => Some("on"),
             Target::FirstPerson => Some("off"),
         }
     }
@@ -118,6 +119,7 @@ impl Target {
             | Target::HdrPaperWhite
             | Target::HdrPeakNits
             | Target::Vignette
+            | Target::FilmGrain
             | Target::WeatherFix
             | Target::FirstPerson
             | Target::Language => false,
@@ -485,6 +487,16 @@ pub const SETTINGS: &[Setting] = &[
         label: "Vignette",
         about: "The darkened corners and edges of the picture, also when aiming or moving fast. Off removes them. Game build 1.0.2.1 only.",
         target: Target::Vignette,
+        choices: SWITCH,
+        when: When::Now,
+        env: None,
+    },
+    Setting {
+        key: "film_grain",
+        page: Page::Picture,
+        label: "Film grain",
+        about: "Experimental: the noise the title lays over the picture. Off removes it. Not yet confirmed in game. Game build 1.0.2.1 only.",
+        target: Target::FilmGrain,
         choices: SWITCH,
         when: When::Now,
         env: None,

@@ -482,6 +482,8 @@
         "look.section.effects": "Ekran efektleri",
         "look.section.hdr": "HDR",
         "look.section.weather": "Hava durumu",
+        "setting.film_grain.about": "Deneysel: oyunun görüntünün üzerine bindirdiği gren. Kapalı, onu kaldırır. Oyunda henüz doğrulanmadı. Yalnızca oyun sürümü 1.0.2.1.",
+        "setting.film_grain.label": "Film greni",
         "setting.hdr.about": "Windows'un HDR modunda tuttuğu bir ekranda HDR10 görüntü; oyun o zaman kendi HDR görüntüsünü üretir. Kapalı, SDR görüntüdür.",
         "setting.hdr.label": "HDR10 çıkışı",
         "setting.hdr_paper_white.about": "HDR10 çıkışında SDR bölümlerin (HUD ve menüler) parlaklığı. Yeniden başlatmadan hemen etkili olur.",

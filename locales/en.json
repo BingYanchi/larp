@@ -482,6 +482,8 @@
         "look.section.effects": "Screen effects",
         "look.section.hdr": "HDR",
         "look.section.weather": "Weather",
+        "setting.film_grain.about": "Experimental: the noise the title lays over the picture. Off removes it. Not yet confirmed in game. Game build 1.0.2.1 only.",
+        "setting.film_grain.label": "Film grain",
         "setting.hdr.about": "The picture as HDR10 on a display Windows has in HDR mode; the title then makes its own HDR picture. Off is the SDR picture.",
         "setting.hdr.label": "HDR10 output",
         "setting.hdr_paper_white.about": "How bright the SDR parts (the HUD and the menus) are on an HDR10 output. Works immediately without restarting.",

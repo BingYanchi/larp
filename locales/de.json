@@ -485,6 +485,8 @@
         "look.section.effects": "Bildschirmeffekte",
         "look.section.hdr": "HDR",
         "look.section.weather": "Wetter",
+        "setting.film_grain.about": "Experimentell: das Rauschen, das das Spiel über das Bild legt. Aus entfernt es. Im Spiel noch nicht bestätigt. Nur Spielversion 1.0.2.1.",
+        "setting.film_grain.label": "Filmkorn",
         "setting.hdr.about": "Das Bild als HDR10 auf einem Bildschirm, den Windows im HDR-Modus betreibt; das Spiel erzeugt dann sein eigenes HDR-Bild. Aus ist das SDR-Bild.",
         "setting.hdr.label": "HDR10-Ausgabe",
         "setting.hdr_paper_white.about": "Wie hell die SDR-Teile (HUD und Menüs) auf einer HDR10-Ausgabe sind. Wirkt sofort, ohne Neustart.",
