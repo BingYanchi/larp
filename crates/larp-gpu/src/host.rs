@@ -14122,6 +14122,7 @@ impl Host {
                 }
             }
         }
+        crate::hdr::refresh_swap_chain(&p.swap_chain, format);
         // Frame generation shows the frame itself, behind the frames it
         // generates before it, unless the frame is read back at once.
         let read_now = crate::capture::wanted(frame) || crate::capture::listed(frame);

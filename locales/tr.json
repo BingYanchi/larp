@@ -479,7 +479,14 @@
         "status.texture_drop_inactive": "etkin değil: bu sürümde oyunun doku seviye seçimi devralınmadı",
         "status.upscaler_missing": "{0} kullanılamıyor: {1}.",
         "status.waits_frame_reset": "Oyunun kare sıfırlaması bekleniyor.",
+        "look.section.hdr": "HDR",
         "look.section.weather": "Hava durumu",
+        "setting.hdr.about": "Windows'un HDR modunda tuttuğu bir ekranda HDR10 görüntü; oyun o zaman kendi HDR görüntüsünü üretir. Kapalı, SDR görüntüdür.",
+        "setting.hdr.label": "HDR10 çıkışı",
+        "setting.hdr_paper_white.about": "HDR10 çıkışında SDR bölümlerin (HUD ve menüler) parlaklığı. Yeniden başlatmadan hemen etkili olur.",
+        "setting.hdr_paper_white.label": "HDR kağıt beyazı (nit)",
+        "setting.hdr_peak_nits.about": "Ekranın oyuna bildirilen en yüksek parlaklığı; oyunun HDR ton eşlemesi bunu hedefler. Varsayılan, ekranın bildirdiği değerdir.",
+        "setting.hdr_peak_nits.label": "HDR en yüksek parlaklık (nit)",
         "setting.weather_fix.about": "Deneysel: oyunun takılı kalan hava durumunu düzeltir: süresi dolmuş hava beklemeleri, betiklerin geride bıraktığı hava kilitleri ve ulaşılan hikâye bölümünün mevsimi. Hava yine yavaş, oyunun kendi takvimine göre değişir. Yalnızca oyun sürümü 1.0.2.1.",
         "setting.weather_fix.label": "Hava durumu düzeltmesi"
     }

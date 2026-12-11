@@ -482,7 +482,14 @@
         "status.texture_drop_inactive": "inactif : choix de bande du titre non remplacé dans cette version",
         "status.upscaler_missing": "{0} indisponible : {1}.",
         "status.waits_frame_reset": "En attente de réinitialisation d'image du titre.",
+        "look.section.hdr": "HDR",
         "look.section.weather": "Météo",
+        "setting.hdr.about": "L'image en HDR10 sur un écran que Windows a mis en mode HDR ; le jeu produit alors sa propre image HDR. Désactivé donne l'image SDR.",
+        "setting.hdr.label": "Sortie HDR10",
+        "setting.hdr_paper_white.about": "La luminosité des parties SDR (le HUD et les menus) sur une sortie HDR10. S'applique immédiatement, sans redémarrage.",
+        "setting.hdr_paper_white.label": "Blanc papier HDR (nits)",
+        "setting.hdr_peak_nits.about": "La luminosité maximale de l'écran telle qu'elle est indiquée au jeu, que vise son mappage tonal HDR. Par défaut, celle que l'écran annonce.",
+        "setting.hdr_peak_nits.label": "Luminosité maximale HDR (nits)",
         "setting.weather_fix.about": "Expérimental : corrige la météo bloquée du jeu : maintiens de météo expirés, verrous de météo laissés par les scripts et saison du chapitre de l'histoire atteint. La météo change toujours lentement, selon le calendrier du jeu. Version 1.0.2.1 du jeu uniquement.",
         "setting.weather_fix.label": "Correctif météo"
     }

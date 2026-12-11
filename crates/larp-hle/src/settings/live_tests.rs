@@ -61,13 +61,23 @@ fn menu_changes_weather_without_waiting_for_the_title_manager() {
 fn runtime_rows_and_hdr_ranges_are_registered() {
     for key in [
         "weather_fix",
+        "hdr_paper_white",
     ] {
         let setting = SETTINGS.iter().find(|s| s.key == key).unwrap();
         assert_eq!(setting.when, When::Now, "{key}");
         assert!(!setting.target.in_block());
     }
+    for key in ["hdr", "hdr_peak_nits"] {
+        assert_eq!(
+            SETTINGS.iter().find(|s| s.key == key).unwrap().when,
+            When::Reset
+        );
+    }
     let defaults = file::default_text();
     for key in [
+        "hdr",
+        "hdr_paper_white",
+        "hdr_peak_nits",
         "weather_fix",
     ] {
         assert!(

@@ -206,6 +206,10 @@ pub fn not_used(why: &str) {
 }
 
 /// What is asked for is taken while the title runs.
+pub fn frame_reset_available() -> bool {
+    RESET_REQUEST.load(Relaxed) != 0 && RENDER_THREAD.load(Relaxed)
+}
+
 pub fn live() -> bool {
     NOT_USED.get().is_none() && RESET_REQUEST.load(Relaxed) != 0 && RENDER_THREAD.load(Relaxed)
 }
@@ -265,7 +269,7 @@ fn taken() -> u64 {
 pub fn render_frame_begins() {
     let request = RESET_REQUEST.load(Relaxed);
     let taken = TAKEN.load(Relaxed);
-    if request != 0 && taken != NOT_TAKEN && taken != asked_for() {
+    if request != 0 && (crate::hdr::needs_reset() || (taken != NOT_TAKEN && taken != asked_for())) {
         // SAFETY: the title's global in its mapped image, a byte its own
         // code sets to 1 (`frame_reset_request`) and reads on its update
         // and render threads.
@@ -292,6 +296,7 @@ pub(crate) fn on() -> bool {
 /// The title's frame reset is about to set its output and render size, the
 /// first thing it makes again: what is asked is taken from here on.
 pub fn resetting() {
+    crate::hdr::resetting();
     crate::slotfree::frame_reset();
     let asked = asked_for();
     let was = TAKEN.swap(asked, Relaxed);

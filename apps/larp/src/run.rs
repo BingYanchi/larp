@@ -271,6 +271,11 @@ pub fn run(
     {
         crate::hud_virtual::configure_live(image.base(), image.base() + mode.reset_request, output);
     }
+    // HDR mode and calibration changes reuse the checked render-reset hook,
+    // including when the player uses the title's own upscaler.
+    if let Some(mode) = larp_game::hooks::hooks(&hash).and_then(|hooks| hooks.upscaler_mode) {
+        crate::hooks::frame_reset_for_hud(image.base(), &mode);
+    }
     crate::hooks::view_pool_free(&hash, image.base());
     crate::hooks::stream_band_choice(&hash, image.base());
     crate::hooks::settings(&hash, image.base());
@@ -294,6 +299,7 @@ pub fn run(
     unsafe { larp_hle::vehicle::install(&hash, image.base()) };
     // Install checked hooks before title threads start, including when their
     // options are off, so the menu can enable them while the game runs.
+    unsafe { larp_hle::hdr_mode::install(&hash, image.base(), image.info().size_of_image as usize) };
     unsafe { larp_hle::weather::install(&hash, image.base(), image.info().size_of_image as usize) };
     let late = LateDlls {
         host: resolver.host.clone(),

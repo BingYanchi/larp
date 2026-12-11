@@ -478,7 +478,14 @@
         "status.texture_drop_inactive": "nieaktywne: w tej wersji gry wybór pasma tekstur nie jest przejmowany przez warstwę",
         "status.upscaler_missing": "{0} niedostępny: {1}.",
         "status.waits_frame_reset": "Oczekuje na reset klatki gry.",
+        "look.section.hdr": "HDR",
         "look.section.weather": "Pogoda",
+        "setting.hdr.about": "Obraz w HDR10 na ekranie, który system Windows ma w trybie HDR; gra tworzy wtedy własny obraz HDR. Wyłączone oznacza obraz SDR.",
+        "setting.hdr.label": "Wyjście HDR10",
+        "setting.hdr_paper_white.about": "Jasność części SDR (HUD i menu) na wyjściu HDR10. Działa od razu, bez ponownego uruchamiania.",
+        "setting.hdr_paper_white.label": "Biel papieru HDR (nity)",
+        "setting.hdr_peak_nits.about": "Szczytowa jasność ekranu podawana grze, do której dąży jej mapowanie tonów HDR. Domyślnie jest to wartość zgłaszana przez ekran.",
+        "setting.hdr_peak_nits.label": "Szczytowa jasność HDR (nity)",
         "setting.weather_fix.about": "Eksperymentalne: naprawia zablokowaną pogodę w grze: wygasłe wstrzymania pogody, blokady pogody pozostawione przez skrypty oraz porę roku osiągniętego rozdziału fabuły. Pogoda nadal zmienia się powoli, według harmonogramu gry. Tylko wersja gry 1.0.2.1.",
         "setting.weather_fix.label": "Poprawka pogody"
     }

@@ -482,7 +482,14 @@
         "status.texture_drop_inactive": "未生效：当前版本未接管游戏的纹理分级选择",
         "status.upscaler_missing": "{0} 不可用：{1}。",
         "status.waits_frame_reset": "等待游戏帧重置。",
+        "look.section.hdr": "HDR",
         "look.section.weather": "天气",
+        "setting.hdr.about": "在 Windows 已开启 HDR 模式的显示器上以 HDR10 输出画面；此时游戏会生成自己的 HDR 画面。关闭则为 SDR 画面。",
+        "setting.hdr.label": "HDR10 输出",
+        "setting.hdr_paper_white.about": "HDR10 输出时 SDR 部分（HUD 和菜单）的亮度。立即生效，无需重启。",
+        "setting.hdr_paper_white.label": "HDR 纸白亮度（尼特）",
+        "setting.hdr_peak_nits.about": "告知游戏的显示器峰值亮度，游戏的 HDR 色调映射以此为目标。默认为显示器报告的数值。",
+        "setting.hdr_peak_nits.label": "HDR 峰值亮度（尼特）",
         "setting.weather_fix.about": "实验性：修复游戏中卡住的天气：已过期的天气保持、脚本遗留的天气锁定，以及已到达剧情章节对应的季节。天气仍会按游戏自身的日程缓慢变化。仅限游戏版本 1.0.2.1。",
         "setting.weather_fix.label": "天气修复"
     }
