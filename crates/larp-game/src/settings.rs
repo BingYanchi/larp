@@ -60,6 +60,7 @@ pub enum Target {
     HdrOutput,
     HdrPaperWhite,
     HdrPeakNits,
+    Vignette,
     WeatherFix,
     /// Display language for the layer's menu, overlay and advisor
     /// (`larp_core::i18n`): index into `LANGUAGE_TAGS`, or `None` for auto.
@@ -92,6 +93,7 @@ impl Target {
             Target::HdrOutput | Target::WeatherFix => Some("off"),
             Target::HdrPaperWhite => Some("150 nits"),
             Target::HdrPeakNits => Some("the display's own"),
+            Target::Vignette => Some("on"),
             Target::FirstPerson => Some("off"),
         }
     }
@@ -115,6 +117,7 @@ impl Target {
             | Target::HdrOutput
             | Target::HdrPaperWhite
             | Target::HdrPeakNits
+            | Target::Vignette
             | Target::WeatherFix
             | Target::FirstPerson
             | Target::Language => false,
@@ -475,6 +478,16 @@ pub const SETTINGS: &[Setting] = &[
         ],
         when: When::Reset,
         env: Some("LARP_HDR_MAX_NITS"),
+    },
+    Setting {
+        key: "vignette",
+        page: Page::Picture,
+        label: "Vignette",
+        about: "The darkened corners and edges of the picture, also when aiming or moving fast. Off removes them. Game build 1.0.2.1 only.",
+        target: Target::Vignette,
+        choices: SWITCH,
+        when: When::Now,
+        env: None,
     },
     Setting {
         key: "weather_fix",

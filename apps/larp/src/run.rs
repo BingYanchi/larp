@@ -299,6 +299,7 @@ pub fn run(
     unsafe { larp_hle::vehicle::install(&hash, image.base()) };
     // Install checked hooks before title threads start, including when their
     // options are off, so the menu can enable them while the game runs.
+    unsafe { larp_hle::screenfx::install(&hash, image.base()) };
     unsafe { larp_hle::hdr_mode::install(&hash, image.base(), image.info().size_of_image as usize) };
     unsafe { larp_hle::weather::install(&hash, image.base(), image.info().size_of_image as usize) };
     let late = LateDlls {

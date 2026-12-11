@@ -481,6 +481,7 @@
         "status.texture_drop_inactive": "未生效：目前版本未接管遊戲的紋理分級選擇",
         "status.upscaler_missing": "{0} 不可用：{1}。",
         "status.waits_frame_reset": "等待遊戲幀重置。",
+        "look.section.effects": "畫面特效",
         "look.section.hdr": "HDR",
         "look.section.weather": "天氣",
         "setting.hdr.about": "在 Windows 已開啟 HDR 模式的顯示器上以 HDR10 輸出畫面；此時遊戲會產生自己的 HDR 畫面。關閉則為 SDR 畫面。",
@@ -489,6 +490,8 @@
         "setting.hdr_paper_white.label": "HDR 紙白亮度（尼特）",
         "setting.hdr_peak_nits.about": "告知遊戲的顯示器峰值亮度，遊戲的 HDR 色調對應以此為目標。預設為顯示器回報的數值。",
         "setting.hdr_peak_nits.label": "HDR 峰值亮度（尼特）",
+        "setting.vignette.about": "畫面四角和邊緣的壓暗效果，包括瞄準或高速移動時。關閉即移除。僅限遊戲版本 1.0.2.1。",
+        "setting.vignette.label": "暗角",
         "setting.weather_fix.about": "實驗性：修正遊戲中卡住的天氣：已過期的天氣保持、腳本遺留的天氣鎖定，以及已到達劇情章節對應的季節。天氣仍會依遊戲本身的排程緩慢變化。僅限遊戲版本 1.0.2.1。",
         "setting.weather_fix.label": "天氣修正"
     }

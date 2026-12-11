@@ -478,6 +478,7 @@
         "status.texture_drop_inactive": "sem efeito: a escolha de banda do jogo não é a da camada nesta build",
         "status.upscaler_missing": "{0} ausente: {1}.",
         "status.waits_frame_reset": "Aguardando a reinicialização de quadros do jogo.",
+        "look.section.effects": "Efeitos de tela",
         "look.section.hdr": "HDR",
         "look.section.weather": "Clima",
         "setting.hdr.about": "A imagem em HDR10 em uma tela que o Windows mantém no modo HDR; o jogo então gera sua própria imagem HDR. Desligado é a imagem SDR.",
@@ -486,6 +487,8 @@
         "setting.hdr_paper_white.label": "Branco de papel HDR (nits)",
         "setting.hdr_peak_nits.about": "O brilho de pico da tela como é informado ao jogo, que o mapeamento de tons HDR dele usa como alvo. O padrão é o que a tela informa.",
         "setting.hdr_peak_nits.label": "Brilho de pico HDR (nits)",
+        "setting.vignette.about": "Os cantos e as bordas escurecidos da imagem, inclusive ao mirar ou andar rápido. Desligado os remove. Somente versão 1.0.2.1.",
+        "setting.vignette.label": "Vinheta",
         "setting.weather_fix.about": "Experimental: corrige o clima travado do jogo: retenções de clima expiradas, bloqueios de clima deixados por scripts e a estação do capítulo da história alcançado. O clima continua mudando devagar, conforme o cronograma do próprio jogo. Somente versão 1.0.2.1 do jogo.",
         "setting.weather_fix.label": "Correção do clima"
     }

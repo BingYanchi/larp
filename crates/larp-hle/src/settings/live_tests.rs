@@ -33,7 +33,7 @@ fn test_state(path: PathBuf) -> State {
 }
 
 #[test]
-fn menu_changes_weather_without_waiting_for_the_title_manager() {
+fn menu_changes_weather_and_effects_without_waiting_for_the_title_manager() {
     let dir = temporary("menu");
     let mut state = test_state(dir.join("settings.ini"));
     let weather = state
@@ -49,6 +49,18 @@ fn menu_changes_weather_without_waiting_for_the_title_manager() {
     assert!(!crate::weather::on());
     menu::change(&mut state, weather, None);
     assert_eq!(crate::weather::on(), crate::weather::DEFAULT_ON);
+    for (key, effect) in [
+        ("vignette", crate::screenfx::Effect::Vignette),
+    ] {
+        let index = state.opts.iter().position(|o| o.def.key == key).unwrap();
+        menu::change(&mut state, index, Some(0));
+        assert!(crate::screenfx::is_off(effect));
+        menu::change(&mut state, index, Some(1));
+        assert!(!crate::screenfx::is_off(effect));
+        menu::change(&mut state, index, None);
+        assert!(!crate::screenfx::is_off(effect));
+        assert!(state.opts[index].queued.is_none());
+    }
     assert!(
         std::fs::read_to_string(&state.path)
             .unwrap()
@@ -61,6 +73,7 @@ fn menu_changes_weather_without_waiting_for_the_title_manager() {
 fn runtime_rows_and_hdr_ranges_are_registered() {
     for key in [
         "weather_fix",
+        "vignette",
         "hdr_paper_white",
     ] {
         let setting = SETTINGS.iter().find(|s| s.key == key).unwrap();
@@ -79,6 +92,7 @@ fn runtime_rows_and_hdr_ranges_are_registered() {
         "hdr_paper_white",
         "hdr_peak_nits",
         "weather_fix",
+        "vignette",
     ] {
         assert!(
             defaults.contains(&format!("{key} = default")),

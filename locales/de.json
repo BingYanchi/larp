@@ -482,6 +482,7 @@
         "status.texture_drop_inactive": "nicht aktiv: Stufenwahl des Titels in diesem Build nicht ersetzt",
         "status.upscaler_missing": "{0} nicht verfügbar: {1}.",
         "status.waits_frame_reset": "Wartet auf Frame-Reset des Titels.",
+        "look.section.effects": "Bildschirmeffekte",
         "look.section.hdr": "HDR",
         "look.section.weather": "Wetter",
         "setting.hdr.about": "Das Bild als HDR10 auf einem Bildschirm, den Windows im HDR-Modus betreibt; das Spiel erzeugt dann sein eigenes HDR-Bild. Aus ist das SDR-Bild.",
@@ -490,6 +491,8 @@
         "setting.hdr_paper_white.label": "HDR-Papierweiß (Nits)",
         "setting.hdr_peak_nits.about": "Die Spitzenhelligkeit des Bildschirms, wie sie dem Spiel gemeldet wird; darauf zielt sein HDR-Tonemapping. Standard ist der Wert, den der Bildschirm meldet.",
         "setting.hdr_peak_nits.label": "HDR-Spitzenhelligkeit (Nits)",
+        "setting.vignette.about": "Die abgedunkelten Ecken und Ränder des Bildes, auch beim Zielen oder schnellen Fahren. Aus entfernt sie. Nur Spielversion 1.0.2.1.",
+        "setting.vignette.label": "Vignette",
         "setting.weather_fix.about": "Experimentell: behebt das festhängende Wetter des Spiels: abgelaufene Wetter-Haltezeiten, von Skripten zurückgelassene Wettersperren und die Jahreszeit des erreichten Story-Kapitels. Das Wetter wechselt weiterhin langsam, nach dem Zeitplan des Spiels. Nur Spielversion 1.0.2.1.",
         "setting.weather_fix.label": "Wetter-Korrektur"
     }
