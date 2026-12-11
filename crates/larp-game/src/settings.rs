@@ -57,6 +57,7 @@ pub enum Target {
     /// The title's first-person view (`larp_hle::firstperson`): 0 off,
     /// 1 on.
     FirstPerson,
+    WeatherFix,
     /// Display language for the layer's menu, overlay and advisor
     /// (`larp_core::i18n`): index into `LANGUAGE_TAGS`, or `None` for auto.
     Language,
@@ -85,6 +86,7 @@ impl Target {
             Target::TextureDetail => Some("full"),
             Target::NvapiCvv => Some("off"),
             Target::Language => Some("auto"),
+            Target::WeatherFix => Some("off"),
             Target::FirstPerson => Some("off"),
         }
     }
@@ -105,6 +107,7 @@ impl Target {
             | Target::FrameGenerator
             | Target::TextureDetail
             | Target::NvapiCvv
+            | Target::WeatherFix
             | Target::FirstPerson
             | Target::Language => false,
         }
@@ -416,6 +419,16 @@ pub const SETTINGS: &[Setting] = &[
         choices: &[c("off", 0.0), c("on", 1.0)],
         when: When::Start("host GPU upload buffers are chosen once at device startup"),
         env: Some("LARP_CVV"),
+    },
+    Setting {
+        key: "weather_fix",
+        page: Page::Picture,
+        label: "Weather fix",
+        about: "Experimental: puts right the title's stuck weather: expired weather holds, weather locks that scripts leave behind, and the season of the story chapter reached. Weather still changes slowly, by the title's own schedule. Game build 1.0.2.1 only.",
+        target: Target::WeatherFix,
+        choices: SWITCH,
+        when: When::Now,
+        env: Some("LARP_WEATHER_FIX"),
     },
     Setting {
         key: "first_person",

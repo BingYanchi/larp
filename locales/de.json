@@ -481,6 +481,9 @@
         "status.taken_next_start": "Wird beim nächsten Start übernommen.",
         "status.texture_drop_inactive": "nicht aktiv: Stufenwahl des Titels in diesem Build nicht ersetzt",
         "status.upscaler_missing": "{0} nicht verfügbar: {1}.",
-        "status.waits_frame_reset": "Wartet auf Frame-Reset des Titels."
+        "status.waits_frame_reset": "Wartet auf Frame-Reset des Titels.",
+        "look.section.weather": "Wetter",
+        "setting.weather_fix.about": "Experimentell: behebt das festhängende Wetter des Spiels: abgelaufene Wetter-Haltezeiten, von Skripten zurückgelassene Wettersperren und die Jahreszeit des erreichten Story-Kapitels. Das Wetter wechselt weiterhin langsam, nach dem Zeitplan des Spiels. Nur Spielversion 1.0.2.1.",
+        "setting.weather_fix.label": "Wetter-Korrektur"
     }
 }

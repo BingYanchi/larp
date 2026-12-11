@@ -477,6 +477,9 @@
         "status.taken_next_start": "Aplicado na próxima inicialização.",
         "status.texture_drop_inactive": "sem efeito: a escolha de banda do jogo não é a da camada nesta build",
         "status.upscaler_missing": "{0} ausente: {1}.",
-        "status.waits_frame_reset": "Aguardando a reinicialização de quadros do jogo."
+        "status.waits_frame_reset": "Aguardando a reinicialização de quadros do jogo.",
+        "look.section.weather": "Clima",
+        "setting.weather_fix.about": "Experimental: corrige o clima travado do jogo: retenções de clima expiradas, bloqueios de clima deixados por scripts e a estação do capítulo da história alcançado. O clima continua mudando devagar, conforme o cronograma do próprio jogo. Somente versão 1.0.2.1 do jogo.",
+        "setting.weather_fix.label": "Correção do clima"
     }
 }

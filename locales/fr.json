@@ -481,6 +481,9 @@
         "status.taken_next_start": "Pris en compte au prochain démarrage.",
         "status.texture_drop_inactive": "inactif : choix de bande du titre non remplacé dans cette version",
         "status.upscaler_missing": "{0} indisponible : {1}.",
-        "status.waits_frame_reset": "En attente de réinitialisation d'image du titre."
+        "status.waits_frame_reset": "En attente de réinitialisation d'image du titre.",
+        "look.section.weather": "Météo",
+        "setting.weather_fix.about": "Expérimental : corrige la météo bloquée du jeu : maintiens de météo expirés, verrous de météo laissés par les scripts et saison du chapitre de l'histoire atteint. La météo change toujours lentement, selon le calendrier du jeu. Version 1.0.2.1 du jeu uniquement.",
+        "setting.weather_fix.label": "Correctif météo"
     }
 }

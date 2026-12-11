@@ -478,6 +478,9 @@
         "status.taken_next_start": "Sonraki başlatmada uygulanır.",
         "status.texture_drop_inactive": "etkin değil: bu sürümde oyunun doku seviye seçimi devralınmadı",
         "status.upscaler_missing": "{0} kullanılamıyor: {1}.",
-        "status.waits_frame_reset": "Oyunun kare sıfırlaması bekleniyor."
+        "status.waits_frame_reset": "Oyunun kare sıfırlaması bekleniyor.",
+        "look.section.weather": "Hava durumu",
+        "setting.weather_fix.about": "Deneysel: oyunun takılı kalan hava durumunu düzeltir: süresi dolmuş hava beklemeleri, betiklerin geride bıraktığı hava kilitleri ve ulaşılan hikâye bölümünün mevsimi. Hava yine yavaş, oyunun kendi takvimine göre değişir. Yalnızca oyun sürümü 1.0.2.1.",
+        "setting.weather_fix.label": "Hava durumu düzeltmesi"
     }
 }

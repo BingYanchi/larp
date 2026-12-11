@@ -477,6 +477,9 @@
         "status.taken_next_start": "Zadziała od następnego uruchomienia.",
         "status.texture_drop_inactive": "nieaktywne: w tej wersji gry wybór pasma tekstur nie jest przejmowany przez warstwę",
         "status.upscaler_missing": "{0} niedostępny: {1}.",
-        "status.waits_frame_reset": "Oczekuje na reset klatki gry."
+        "status.waits_frame_reset": "Oczekuje na reset klatki gry.",
+        "look.section.weather": "Pogoda",
+        "setting.weather_fix.about": "Eksperymentalne: naprawia zablokowaną pogodę w grze: wygasłe wstrzymania pogody, blokady pogody pozostawione przez skrypty oraz porę roku osiągniętego rozdziału fabuły. Pogoda nadal zmienia się powoli, według harmonogramu gry. Tylko wersja gry 1.0.2.1.",
+        "setting.weather_fix.label": "Poprawka pogody"
     }
 }

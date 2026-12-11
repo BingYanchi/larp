@@ -1,0 +1,78 @@
+use super::*;
+
+fn temporary(tag: &str) -> PathBuf {
+    let nonce = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap()
+        .as_nanos();
+    let path = std::env::temp_dir().join(format!("larp-live-{tag}-{}-{nonce}", std::process::id()));
+    std::fs::create_dir_all(&path).unwrap();
+    path
+}
+
+fn test_state(path: PathBuf) -> State {
+    State {
+        path,
+        file: file::File::parse(""),
+        menu: menu::Menu::default(),
+        opts: SETTINGS
+            .iter()
+            .map(|def| Opt {
+                def,
+                wanted: None,
+                running: None,
+                queued: None,
+                title: None,
+                env: None,
+            })
+            .collect(),
+        manager: None,
+        live: false,
+        applied: false,
+    }
+}
+
+#[test]
+fn menu_changes_weather_without_waiting_for_the_title_manager() {
+    let dir = temporary("menu");
+    let mut state = test_state(dir.join("settings.ini"));
+    let weather = state
+        .opts
+        .iter()
+        .position(|o| o.def.key == "weather_fix")
+        .unwrap();
+    menu::change(&mut state, weather, Some(1));
+    assert!(crate::weather::on());
+    assert_eq!(state.opts[weather].running, Some(1));
+    assert!(state.opts[weather].queued.is_none());
+    menu::change(&mut state, weather, Some(0));
+    assert!(!crate::weather::on());
+    menu::change(&mut state, weather, None);
+    assert_eq!(crate::weather::on(), crate::weather::DEFAULT_ON);
+    assert!(
+        std::fs::read_to_string(&state.path)
+            .unwrap()
+            .contains("weather_fix = default")
+    );
+    std::fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
+fn runtime_rows_and_hdr_ranges_are_registered() {
+    for key in [
+        "weather_fix",
+    ] {
+        let setting = SETTINGS.iter().find(|s| s.key == key).unwrap();
+        assert_eq!(setting.when, When::Now, "{key}");
+        assert!(!setting.target.in_block());
+    }
+    let defaults = file::default_text();
+    for key in [
+        "weather_fix",
+    ] {
+        assert!(
+            defaults.contains(&format!("{key} = default")),
+            "missing {key}"
+        );
+    }
+}
